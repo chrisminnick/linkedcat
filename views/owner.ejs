@@ -1,0 +1,22 @@
+<%- include('partials/head', { title: owner.displayName }) %>
+<article class="profile">
+  <% if (owner.photoFilename) { %>
+    <img src="/photos/<%= owner.photoFilename %>" alt="Photo of <%= owner.displayName %>" width="160">
+  <% } %>
+  <h1><%= owner.displayName %></h1>
+  <p class="location"><%= location || 'Location not shared.' %></p>
+
+  <h2>Cats</h2>
+  <% if (cats.length === 0) { %>
+    <p>No cats listed yet.</p>
+  <% } else { %>
+    <ul class="cats">
+      <% cats.forEach(function (cat) { %><li><%= cat.name %></li><% }) %>
+    </ul>
+  <% } %>
+
+  <% if (isSelf) { %>
+    <p><a href="/profile/edit">Edit your profile</a></p>
+  <% } %>
+</article>
+<%- include('partials/foot') %>

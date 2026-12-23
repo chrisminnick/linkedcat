@@ -10,6 +10,7 @@
     <strong>LinkedCat</strong>
     <% if (locals.currentUser) { %>
       <nav>
+        <a href="/owners/<%= locals.currentUser.id %>">My profile</a>
         <a href="/profile/edit">Edit profile</a>
         <% if (locals.currentUser.role === 'admin') { %><a href="/admin/owners">Admin</a><% } %>
       </nav>

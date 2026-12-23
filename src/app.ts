@@ -10,6 +10,7 @@ import { loadCurrentUser, requireSignIn } from './auth/guard.js';
 import { sessionMiddleware } from './auth/session.js';
 import { adminRoutes } from './routes/admin.js';
 import { homeRoutes } from './routes/home.js';
+import { ownerRoutes } from './routes/owners.js';
 import { profileRoutes } from './routes/profile.js';
 import { registerRoutes } from './routes/register.js';
 import { signInRoutes } from './routes/sign-in.js';
@@ -48,6 +49,7 @@ export function createApp({ prisma, uploadDir = defaultUploadDir() }: AppDepende
   app.use(requireSignIn);
   app.use(homeRoutes());
   app.use(profileRoutes(prisma, uploadDir));
+  app.use(ownerRoutes(prisma));
   app.use(adminRoutes(prisma));
 
   app.use((_req, res) => {

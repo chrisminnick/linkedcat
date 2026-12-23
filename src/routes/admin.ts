@@ -2,6 +2,7 @@ import { Router } from 'express';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { promoteToAdmin } from '../accounts/admin.js';
 import { requireAdmin } from '../auth/guard.js';
+import { parseId } from './params.js';
 
 export const PAGE_SIZE = 20;
 
@@ -38,8 +39,8 @@ export function adminRoutes(prisma: PrismaClient): Router {
   });
 
   router.post('/admin/owners/:id/promote', async (req, res) => {
-    const id = Number.parseInt(req.params.id, 10);
-    const result = Number.isSafeInteger(id) ? await promoteToAdmin(prisma, id) : 'not-found';
+    const id = parseId(req.params.id);
+    const result = id ? await promoteToAdmin(prisma, id) : 'not-found';
     if (result === 'not-found') {
       res.status(404).render('error', { title: 'Owner not found', message: 'No such owner.' });
       return;

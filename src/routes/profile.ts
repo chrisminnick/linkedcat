@@ -6,6 +6,7 @@ import { CONTENT_TYPES, type ImageType } from '../profiles/image-type.js';
 import { PHOTO_ERRORS, PHOTO_FILENAME, savePhoto } from '../profiles/photo.js';
 import type { UploadProblem } from '../profiles/photo-upload.js';
 import { US_STATES } from '../profiles/us-states.js';
+import { parseId } from './params.js';
 import type { ProfileErrors, ProfileInput } from '../profiles/validation.js';
 
 function field(body: unknown, name: string): string {
@@ -79,9 +80,8 @@ export function profileRoutes(prisma: PrismaClient, uploadDir: string): Router {
   });
 
   router.post('/profile/cats/:id/delete', async (req, res) => {
-    const catId = Number.parseInt(req.params.id, 10);
-    const removed =
-      Number.isSafeInteger(catId) && (await removeCat(prisma, currentUser(res).id, catId));
+    const catId = parseId(req.params.id);
+    const removed = catId !== null && (await removeCat(prisma, currentUser(res).id, catId));
     if (!removed) {
       res
         .status(404)
