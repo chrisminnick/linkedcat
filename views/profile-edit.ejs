@@ -1,0 +1,66 @@
+<%- include('partials/head', { title: 'Edit your profile' }) %>
+<h1>Edit your profile</h1>
+<% if (notice) { %>
+  <p role="status"><%= notice %></p>
+<% } %>
+<% if (Object.keys(errors).length) { %>
+  <p role="alert">Please fix the problems below.</p>
+<% } %>
+<form method="post" action="/profile/edit" novalidate>
+  <%- include('partials/csrf') %>
+  <p>
+    <label for="displayName">Owner name</label>
+    <input id="displayName" name="displayName" type="text" value="<%= values.displayName %>"
+      <% if (errors.displayName) { %>aria-invalid="true" aria-describedby="displayName-errors"<% } %>>
+    <%- include('partials/field-errors', { id: 'displayName', messages: errors.displayName }) %>
+  </p>
+  <fieldset>
+    <legend>Location (optional)</legend>
+    <p>
+      <label for="state">State</label>
+      <select id="state" name="state"
+        <% if (errors.state) { %>aria-invalid="true" aria-describedby="state-errors"<% } %>>
+        <option value="">No location</option>
+        <% states.forEach(function (s) { %>
+          <option value="<%= s.code %>"<%= s.code === values.state ? ' selected' : '' %>><%= s.name %></option>
+        <% }) %>
+      </select>
+      <%- include('partials/field-errors', { id: 'state', messages: errors.state }) %>
+    </p>
+    <p>
+      <label for="city">City</label>
+      <input id="city" name="city" type="text" value="<%= values.city %>"
+        <% if (errors.city) { %>aria-invalid="true" aria-describedby="city-errors"<% } %>>
+      <%- include('partials/field-errors', { id: 'city', messages: errors.city }) %>
+    </p>
+  </fieldset>
+  <button type="submit">Save profile</button>
+</form>
+
+<h2>Your cats</h2>
+<% if (cats.length === 0) { %>
+  <p>You have not added any cats yet.</p>
+<% } else { %>
+  <ul class="cats">
+    <% cats.forEach(function (cat) { %>
+      <li>
+        <%= cat.name %>
+        <form method="post" action="/profile/cats/<%= cat.id %>/delete" class="inline">
+          <%- include('partials/csrf') %>
+          <button type="submit" aria-label="Remove <%= cat.name %>">Remove</button>
+        </form>
+      </li>
+    <% }) %>
+  </ul>
+<% } %>
+<form method="post" action="/profile/cats" novalidate>
+  <%- include('partials/csrf') %>
+  <p>
+    <label for="catName">Cat's name</label>
+    <input id="catName" name="name" type="text" value="<%= catName %>"
+      <% if (catError) { %>aria-invalid="true" aria-describedby="catName-errors"<% } %>>
+    <%- include('partials/field-errors', { id: 'catName', messages: catError ? [catError] : [] }) %>
+  </p>
+  <button type="submit">Add cat</button>
+</form>
+<%- include('partials/foot') %>

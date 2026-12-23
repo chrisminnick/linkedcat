@@ -8,6 +8,7 @@ import { loadCurrentUser, requireSignIn } from './auth/guard.js';
 import { sessionMiddleware } from './auth/session.js';
 import { adminRoutes } from './routes/admin.js';
 import { homeRoutes } from './routes/home.js';
+import { profileRoutes } from './routes/profile.js';
 import { registerRoutes } from './routes/register.js';
 import { signInRoutes } from './routes/sign-in.js';
 
@@ -40,6 +41,7 @@ export function createApp({ prisma }: AppDependencies): Express {
   // Everything below requires a signed-in owner.
   app.use(requireSignIn);
   app.use(homeRoutes());
+  app.use(profileRoutes(prisma));
   app.use(adminRoutes(prisma));
 
   app.use((_req, res) => {

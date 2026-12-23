@@ -18,7 +18,11 @@ model User {
   displayName  String
   /// "owner" or "admin" (see src/accounts/roles.ts).
   role         String   @default("owner")
+  /// US state code (e.g. "TX") and city; both set or both null (decision D3).
+  state        String?
+  city         String?
   createdAt    DateTime @default(now())
+  cats         Cat[]
 }
 
 /// Server-side session data for express-session.
@@ -28,4 +32,15 @@ model Session {
   expiresAt DateTime
 
   @@index([expiresAt])
+}
+
+/// One of an owner's cats, listed in the order added.
+model Cat {
+  id        Int      @id @default(autoincrement())
+  ownerId   Int
+  owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name      String
+  createdAt DateTime @default(now())
+
+  @@index([ownerId])
 }

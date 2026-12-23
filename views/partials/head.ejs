@@ -9,9 +9,10 @@
   <header>
     <strong>LinkedCat</strong>
     <% if (locals.currentUser) { %>
-      <% if (locals.currentUser.role === 'admin') { %>
-        <nav><a href="/admin/owners">Admin</a></nav>
-      <% } %>
+      <nav>
+        <a href="/profile/edit">Edit profile</a>
+        <% if (locals.currentUser.role === 'admin') { %><a href="/admin/owners">Admin</a><% } %>
+      </nav>
       <form method="post" action="/sign-out" class="sign-out">
         <%- include('csrf') %>
         <button type="submit">Sign out</button>
