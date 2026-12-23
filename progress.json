@@ -237,8 +237,20 @@
       "A6",
       "A15"
     ],
-    "status": "not started",
-    "evidence": []
+    "status": "complete",
+    "evidence": [
+      "Scope note: covers the A1 approval step and the A6 denial step before sign-out; the full A1/A6 runs with sign-out and back in are T14",
+      "Verified 2026-12-23 on a fresh `git clone` of commit a7aca5f; npm ci 0 vulnerabilities; db:setup applied 7 migrations",
+      "npm test: Test Files 16 passed (16), Tests 170 passed (170)",
+      "tests/integration/approve-deny.test.ts: requests page lists Tom with Approve/Deny and header shows 'Requests (1)'; empty page says 'You have no connection requests waiting.'; buttons also on requester's profile",
+      "A1 approval step: approve -> 1 Connection, 0 requests, areConnected true, flash 'You are now connected with Tom.', both profiles show 'You are connected with \u2026'; returnTo honoured, off-site returnTo ignored",
+      "A6 denial step: deny -> 0 connections, 0 requests, flash 'You declined the request from Tom.'; requester sees no connection, no pending text, no 'denied'/'declined' wording, and the Request button; requesting again succeeds (D11)",
+      "D13: requester and an unrelated owner get 404 'This request is no longer waiting for you.' on approve and deny, nothing changes; answering twice or an unknown id -> 404; no CSRF token -> 403",
+      "A15: with Tom->Mia and Mia->Tom pending, approving Tom's -> 1 connection, 0 requests, neither sees pending text or waiting requests; simultaneous approvals of both -> 1 connection, 0 requests, no errors",
+      "Mutation checks: dropping the recipient-only condition -> 1 failure; skipping the reverse-request revoke -> 1 failure; restored -> all pass",
+      "npm run e2e: 18 passed, incl. 'A1 (approval step)\u2026', 'A6 (denial step)\u2026', 'A15: with requests both ways, approving one revokes the other' (crossing requests produced through the UI)",
+      "Lint clean; typecheck 0 errors"
+    ]
   },
   {
     "task": "T13",
