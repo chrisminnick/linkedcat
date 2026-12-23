@@ -213,8 +213,18 @@
       "A1",
       "A14"
     ],
-    "status": "not started",
-    "evidence": []
+    "status": "complete",
+    "evidence": [
+      "Scope note: A1 is only partly covered here (the pending step); approval, sign-out/in and disconnect are verified in T12-T14",
+      "Verified 2026-12-23 on a fresh `git clone` of commit 74d4a2f; npm ci 0 vulnerabilities; db:setup applied 7 migrations (incl. add_connections)",
+      "npm test: Test Files 15 passed (15), Tests 158 passed (158)",
+      "A1 pending step (tests/integration/connection-request.test.ts): profile shows 'Request connection'; sending creates exactly one ConnectionRequest (Tom->Mia) and 0 Connection rows, areConnected false; requester sees 'Request sent, waiting for Mia to reply.' and no button; recipient sees 'Tom has asked to connect with you.' and not Connected; reverse request allowed while one is pending (2 requests, 0 connections, D11); connected owners see 'You are connected with Mia.' and no button",
+      "A14: self-request -> 400 'You cannot send a connection request to yourself.', no button on own profile; duplicate -> 400 'You have already sent Mia a connection request.'; already connected (either side) -> 400 'You are already connected with \u2026'; unknown owner (99999, abc) -> 404; no CSRF token -> 403; DB unique constraint rejects a second pending row; two simultaneous duplicate requests -> one 303, one 400, one row. Request count checked after every refusal",
+      "Connection storage: one row per pair regardless of order; second connect of same pair rejected",
+      "Mutation check: removing the already-connected check -> 1 failure; restored -> all pass",
+      "npm run e2e: 15 passed, incl. 'A1 (pending step): a sent request is pending for both owners and is not a connection'",
+      "Lint clean; typecheck 0 errors"
+    ]
   },
   {
     "task": "T12",
