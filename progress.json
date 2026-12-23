@@ -372,8 +372,17 @@
       "A20",
       "A19"
     ],
-    "status": "not started",
-    "evidence": []
+    "status": "complete",
+    "evidence": [
+      "A2 and A20 verified 2026-12-23 on a fresh `git clone` of commit ce5f075; npm ci 0 vulnerabilities; db:setup applied 8 migrations",
+      "npm test: Test Files 23 passed (23), Tests 248 passed (248)",
+      "A2 (tests/integration/feed.test.ts): after approval Tom posts; Mia's feed shows the same text, Tom's name linked and the stored timestamp",
+      "A20: feed strictly newest first and includes own updates (both owners see Tom new, Mia middle, Tom old); a connection's pre-connection update appears on approval and disappears from Mia's feed after disconnect (still in Tom's); not connected, pending and denied owners' updates never appear; a held update is absent from the connection's feed and shown to its author with 'Pending review'; 23 updates page 20 + 3 with Older/Newer links; empty-feed message",
+      "A19 feed part: a deleted update disappears from both the author's and the connection's feed",
+      "Mutation check: dropping the published-only filter for connections -> 1 failure; restored -> all pass",
+      "npm run e2e: 27 passed, incl. 'A2: after approval, an owner posts; the connected owner refreshes and sees the same update' (also checks no Edit control for the reader and the update leaving the feed after disconnect)",
+      "Lint clean; typecheck 0 errors"
+    ]
   },
   {
     "task": "T19",
