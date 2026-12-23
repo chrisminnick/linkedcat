@@ -4,9 +4,12 @@ import { safeNextPath } from '../auth/guard.js';
 import {
   approveRequest,
   cancelRequest,
+  connectionsOf,
   denyRequest,
   incomingRequests,
+  outgoingRequests,
 } from '../connections/connections.js';
+import { formatLocation } from '../profiles/format.js';
 import { parseId } from './params.js';
 
 const REQUESTS_PAGE = '/connections/requests';
@@ -14,9 +17,20 @@ const REQUESTS_PAGE = '/connections/requests';
 export function connectionRoutes(prisma: PrismaClient): Router {
   const router = Router();
 
+  router.get('/connections', async (_req, res) => {
+    const me = res.locals.currentUser as User;
+    const connections = await connectionsOf(prisma, me.id);
+    res.render('connections', {
+      connections: connections.map((c) => ({ ...c, location: formatLocation(c.city, c.state) })),
+    });
+  });
+
   router.get(REQUESTS_PAGE, async (_req, res) => {
     const me = res.locals.currentUser as User;
-    res.render('connection-requests', { incoming: await incomingRequests(prisma, me.id) });
+    res.render('connection-requests', {
+      incoming: await incomingRequests(prisma, me.id),
+      outgoing: await outgoingRequests(prisma, me.id),
+    });
   });
 
   for (const answer of ['approve', 'deny'] as const) {

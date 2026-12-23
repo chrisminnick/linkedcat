@@ -1,5 +1,6 @@
 <%- include('partials/head', { title: 'Connection requests' }) %>
 <h1>Connection requests</h1>
+<h2>Waiting for you</h2>
 <% if (incoming.length === 0) { %>
   <p>You have no connection requests waiting.</p>
 <% } else { %>
@@ -9,6 +10,23 @@
         <a href="/owners/<%= r.requester.id %>"><%= r.requester.displayName %></a>
         wants to connect.
         <%- include('partials/answer-buttons', { requestId: r.id, name: r.requester.displayName, returnTo: null }) %>
+      </li>
+    <% }) %>
+  </ul>
+<% } %>
+<h2>Sent requests</h2>
+<% if (outgoing.length === 0) { %>
+  <p>You have not sent any requests that are still waiting.</p>
+<% } else { %>
+  <ul class="requests sent">
+    <% outgoing.forEach(function (r) { %>
+      <li>
+        <a href="/owners/<%= r.recipient.id %>"><%= r.recipient.displayName %></a>
+        has not replied yet.
+        <form method="post" action="/connections/requests/<%= r.id %>/cancel" class="inline">
+          <%- include('partials/csrf') %>
+          <button type="submit" aria-label="Cancel request to <%= r.recipient.displayName %>">Cancel request</button>
+        </form>
       </li>
     <% }) %>
   </ul>

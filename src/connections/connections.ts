@@ -200,3 +200,31 @@ export async function disconnect(prisma: PrismaClient, a: number, b: number): Pr
   const { count } = await prisma.connection.deleteMany({ where: pairOf(a, b) });
   return count > 0;
 }
+
+/** Pending requests an owner has sent, oldest first. */
+export function outgoingRequests(prisma: PrismaClient, requesterId: number) {
+  return prisma.connectionRequest.findMany({
+    where: { requesterId },
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    select: { id: true, recipient: { select: { id: true, displayName: true } } },
+  });
+}
+
+/** Ids of every owner connected to userId. */
+export async function connectedIds(db: Db, userId: number): Promise<number[]> {
+  const rows = await db.connection.findMany({
+    where: { OR: [{ userAId: userId }, { userBId: userId }] },
+    select: { userAId: true, userBId: true },
+  });
+  return rows.map((r) => (r.userAId === userId ? r.userBId : r.userAId));
+}
+
+/** An owner's connections, by name. */
+export async function connectionsOf(prisma: PrismaClient, userId: number) {
+  const ids = await connectedIds(prisma, userId);
+  return prisma.user.findMany({
+    where: { id: { in: ids } },
+    orderBy: [{ displayName: 'asc' }, { id: 'asc' }],
+    select: { id: true, displayName: true, city: true, state: true },
+  });
+}
