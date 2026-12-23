@@ -46,8 +46,16 @@
     "checks": [
       "A7"
     ],
-    "status": "not started",
-    "evidence": []
+    "status": "complete",
+    "evidence": [
+      "A7 verified 2026-12-23 on a fresh `git clone` of commit df36ddd; npm ci found 0 vulnerabilities; db:setup applied migrations 20261223210805_init and 20261223211055_add_user",
+      "npm test: Test Files 4 passed (4), Tests 25 passed (25)",
+      "tests/unit/registration-validation.test.ts: valid input normalized (email trimmed+lowercased, display name trimmed); rejects missing email, invalid email, missing password, short password, no number, no uppercase (N4), missing and over-50-character display name; reports all failing rules at once",
+      "tests/integration/registration.test.ts: account created with argon2id hash (no plaintext stored); duplicate email ignoring case rejected with 'An account with this email already exists.' and User count stays 1; duplicate reported together with other field errors; invalid email, missing display name, no number, no uppercase, short password each rejected with 400 + explanation and User count 0; password never echoed; input HTML-escaped",
+      "npm run e2e: 3 passed \u2014 'A7: an owner creates an account', 'A7: a duplicate email and a weak password are explained' [chromium]",
+      "Lint clean; typecheck 0 errors",
+      "Defect found by e2e and fixed in df36ddd: duplicate email was only reported after other fields were valid; regression test added"
+    ]
   },
   {
     "task": "T04",
