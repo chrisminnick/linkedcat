@@ -1,0 +1,48 @@
+<%- include('partials/head', { title: 'Categories · Admin' }) %>
+<%- include('partials/admin-nav') %>
+<h1>Categories</h1>
+<% if (error) { %><p role="alert"><%= error %></p><% } %>
+
+<% function categoryControls(c) { %>
+  <form method="post" action="/admin/categories/<%= c.id %>/rename" class="inline">
+    <%- include('partials/csrf') %>
+    <input name="name" value="<%= c.name %>" aria-label="New name for <%= c.name %>">
+    <button type="submit" aria-label="Rename <%= c.name %>">Rename</button>
+  </form>
+  <form method="post" action="/admin/categories/<%= c.id %>/delete" class="inline">
+    <%- include('partials/csrf') %>
+    <button type="submit" aria-label="Delete <%= c.name %>">Delete</button>
+  </form>
+<% } %>
+
+<ul class="category-tree">
+  <% tree.forEach(function (top) { %>
+    <li>
+      <strong><%= top.name %></strong>
+      <% categoryControls(top) %>
+      <ul>
+        <% top.children.forEach(function (sub) { %>
+          <li><%= sub.name %> <% categoryControls(sub) %></li>
+        <% }) %>
+        <li>
+          <form method="post" action="/admin/categories" class="inline">
+            <%- include('partials/csrf') %>
+            <input type="hidden" name="parentId" value="<%= top.id %>">
+            <input name="name" aria-label="New subcategory of <%= top.name %>">
+            <button type="submit" aria-label="Add subcategory to <%= top.name %>">Add subcategory</button>
+          </form>
+        </li>
+      </ul>
+    </li>
+  <% }) %>
+</ul>
+
+<h2>Add a top-level category</h2>
+<form method="post" action="/admin/categories">
+  <%- include('partials/csrf') %>
+  <input type="hidden" name="parentId" value="">
+  <label for="new-category">Name</label>
+  <input id="new-category" name="name">
+  <button type="submit">Add category</button>
+</form>
+<%- include('partials/foot') %>

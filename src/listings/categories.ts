@@ -61,3 +61,98 @@ export async function categoryTree(prisma: PrismaClient): Promise<CategoryNode[]
         .map(({ id, name }) => ({ id, name })),
     }));
 }
+
+export const CATEGORY_NAME_MAX_LENGTH = 60;
+
+export type CategoryChange =
+  | { ok: true; name: string }
+  | { ok: false; reason: 'not-found' }
+  | { ok: false; reason: 'invalid'; error: string };
+
+function validName(raw: string): { ok: true; name: string } | { ok: false; error: string } {
+  const name = raw.trim().replace(/\s+/g, ' ');
+  if (!name) return { ok: false, error: 'Enter a category name.' };
+  if (name.length > CATEGORY_NAME_MAX_LENGTH) {
+    return {
+      ok: false,
+      error: `Category names must be ${CATEGORY_NAME_MAX_LENGTH} characters or fewer.`,
+    };
+  }
+  return { ok: true, name };
+}
+
+/** Names are unique among siblings, ignoring case (SQLite's unique index allows repeated NULL parents). */
+async function siblingNamed(
+  prisma: PrismaClient,
+  parentId: number | null,
+  name: string,
+  exceptId?: number,
+): Promise<boolean> {
+  const siblings = await prisma.category.findMany({
+    where: { parentId, ...(exceptId ? { id: { not: exceptId } } : {}) },
+    select: { name: true },
+  });
+  return siblings.some((s) => s.name.toLowerCase() === name.toLowerCase());
+}
+
+const duplicate = (name: string) => `There is already a category named “${name}” here.`;
+
+/** Adds a top-level category, or a subcategory of a top-level one (D6, N7). */
+export async function addCategory(
+  prisma: PrismaClient,
+  rawName: string,
+  parentId: number | null,
+): Promise<CategoryChange> {
+  if (parentId !== null) {
+    const parent = await prisma.category.findUnique({ where: { id: parentId } });
+    if (!parent) return { ok: false, reason: 'not-found' };
+    if (parent.parentId !== null) {
+      return {
+        ok: false,
+        reason: 'invalid',
+        error: 'Subcategories can only be added to a top-level category.',
+      };
+    }
+  }
+  const valid = validName(rawName);
+  if (!valid.ok) return { ok: false, reason: 'invalid', error: valid.error };
+  if (await siblingNamed(prisma, parentId, valid.name)) {
+    return { ok: false, reason: 'invalid', error: duplicate(valid.name) };
+  }
+  await prisma.category.create({ data: { name: valid.name, parentId } });
+  return { ok: true, name: valid.name };
+}
+
+export async function renameCategory(
+  prisma: PrismaClient,
+  id: number,
+  rawName: string,
+): Promise<CategoryChange> {
+  const category = await prisma.category.findUnique({ where: { id } });
+  if (!category) return { ok: false, reason: 'not-found' };
+  const valid = validName(rawName);
+  if (!valid.ok) return { ok: false, reason: 'invalid', error: valid.error };
+  if (await siblingNamed(prisma, category.parentId, valid.name, id)) {
+    return { ok: false, reason: 'invalid', error: duplicate(valid.name) };
+  }
+  await prisma.category.update({ where: { id }, data: { name: valid.name } });
+  return { ok: true, name: valid.name };
+}
+
+/** Decision N9: only empty categories can be deleted. */
+export async function deleteCategory(prisma: PrismaClient, id: number): Promise<CategoryChange> {
+  const category = await prisma.category.findUnique({
+    where: { id },
+    include: { _count: { select: { children: true } } },
+  });
+  if (!category) return { ok: false, reason: 'not-found' };
+  if (category._count.children > 0) {
+    return {
+      ok: false,
+      reason: 'invalid',
+      error: `“${category.name}” still has subcategories. Delete or move them before deleting it.`,
+    };
+  }
+  await prisma.category.delete({ where: { id } });
+  return { ok: true, name: category.name };
+}
