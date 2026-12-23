@@ -1,6 +1,11 @@
 import { Router, type Response } from 'express';
 import type { PrismaClient, User } from '../generated/prisma/client.js';
-import { relationship, sendRequest, SEND_REQUEST_ERRORS } from '../connections/connections.js';
+import {
+  disconnect,
+  relationship,
+  sendRequest,
+  SEND_REQUEST_ERRORS,
+} from '../connections/connections.js';
 import { formatLocation } from '../profiles/format.js';
 import { catsOf } from '../profiles/profile.js';
 import { SEARCH_MAX_LENGTH, searchOwners } from '../profiles/search.js';
@@ -81,6 +86,24 @@ export function ownerRoutes(prisma: PrismaClient): Router {
         ? SEND_REQUEST_ERRORS.self()
         : SEND_REQUEST_ERRORS[result.reason](result.recipientName);
     await renderOwner(res, id, { status: 400, error });
+  });
+
+  router.post('/owners/:id/disconnect', async (req, res) => {
+    const id = parseId(req.params.id);
+    const other = id
+      ? await prisma.user.findUnique({ where: { id }, select: { id: true, displayName: true } })
+      : null;
+    if (!other) return ownerNotFound(res);
+    const me = res.locals.currentUser as User;
+    if (!(await disconnect(prisma, me.id, other.id))) {
+      await renderOwner(res, other.id, {
+        status: 400,
+        error: `You are not connected with ${other.displayName}.`,
+      });
+      return;
+    }
+    req.session.flash = `You are no longer connected with ${other.displayName}.`;
+    res.redirect(303, `/owners/${other.id}`);
   });
 
   return router;

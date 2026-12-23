@@ -48,3 +48,11 @@ export function answerRequest(agent: TestAgent, requestId: number, answer: 'appr
     {},
   );
 }
+
+export function cancelRequest(agent: TestAgent, requestId: number, fromPage: string) {
+  return submitForm(agent, fromPage, `/connections/requests/${requestId}/cancel`, {});
+}
+
+export function disconnect(agent: TestAgent, otherId: number) {
+  return submitForm(agent, `/owners/${otherId}`, `/owners/${otherId}/disconnect`, {});
+}

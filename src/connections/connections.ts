@@ -21,6 +21,8 @@ export interface Relationship {
   connected: boolean;
   /** The viewer has a pending request to the other owner. */
   outgoing: boolean;
+  /** Id of that outgoing request, for the cancel button. */
+  outgoingRequestId: number | null;
   /** The other owner has a pending request to the viewer. */
   incoming: boolean;
   /** Id of that incoming request, for the approve and deny buttons. */
@@ -37,6 +39,7 @@ export async function relationship(
       self: true,
       connected: false,
       outgoing: false,
+      outgoingRequestId: null,
       incoming: false,
       incomingRequestId: null,
     };
@@ -56,6 +59,7 @@ export async function relationship(
     self: false,
     connected,
     outgoing: requests.some((r) => r.requesterId === viewerId),
+    outgoingRequestId: requests.find((r) => r.requesterId === viewerId)?.id ?? null,
     incoming: requests.some((r) => r.requesterId === otherId),
     incomingRequestId: requests.find((r) => r.requesterId === otherId)?.id ?? null,
   };
@@ -170,4 +174,29 @@ export async function denyRequest(
     where: { id: requestId, recipientId },
   });
   return count > 0 ? { ok: true, requesterName: req.requester.displayName } : { ok: false };
+}
+
+/** Withdraws a pending request; only its requester may (D11). */
+export async function cancelRequest(
+  prisma: PrismaClient,
+  requestId: number,
+  requesterId: number,
+): Promise<{ ok: true; recipientId: number; recipientName: string } | { ok: false }> {
+  const req = await prisma.connectionRequest.findFirst({
+    where: { id: requestId, requesterId },
+    select: { recipient: { select: { id: true, displayName: true } } },
+  });
+  if (!req) return { ok: false };
+  const { count } = await prisma.connectionRequest.deleteMany({
+    where: { id: requestId, requesterId },
+  });
+  return count > 0
+    ? { ok: true, recipientId: req.recipient.id, recipientName: req.recipient.displayName }
+    : { ok: false };
+}
+
+/** Ends a connection; either owner may (R1). Returns false if they were not connected. */
+export async function disconnect(prisma: PrismaClient, a: number, b: number): Promise<boolean> {
+  const { count } = await prisma.connection.deleteMany({ where: pairOf(a, b) });
+  return count > 0;
 }

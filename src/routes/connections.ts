@@ -1,7 +1,12 @@
 import { Router } from 'express';
 import type { PrismaClient, User } from '../generated/prisma/client.js';
 import { safeNextPath } from '../auth/guard.js';
-import { approveRequest, denyRequest, incomingRequests } from '../connections/connections.js';
+import {
+  approveRequest,
+  cancelRequest,
+  denyRequest,
+  incomingRequests,
+} from '../connections/connections.js';
 import { parseId } from './params.js';
 
 const REQUESTS_PAGE = '/connections/requests';
@@ -37,6 +42,21 @@ export function connectionRoutes(prisma: PrismaClient): Router {
       res.redirect(303, destination === '/' ? REQUESTS_PAGE : destination);
     });
   }
+
+  router.post(`${REQUESTS_PAGE}/:id/cancel`, async (req, res) => {
+    const me = res.locals.currentUser as User;
+    const id = parseId(req.params.id);
+    const result = id ? await cancelRequest(prisma, id, me.id) : ({ ok: false } as const);
+    if (!result.ok) {
+      res.status(404).render('error', {
+        title: 'Request not found',
+        message: 'This request is no longer pending.',
+      });
+      return;
+    }
+    req.session.flash = `You cancelled your connection request to ${result.recipientName}.`;
+    res.redirect(303, `/owners/${result.recipientId}`);
+  });
 
   return router;
 }

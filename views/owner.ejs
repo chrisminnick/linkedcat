@@ -12,6 +12,10 @@
     <section class="connection" aria-label="Connection">
       <% if (relation.connected) { %>
         <p>You are connected with <%= owner.displayName %>.</p>
+        <form method="post" action="/owners/<%= owner.id %>/disconnect">
+          <%- include('partials/csrf') %>
+          <button type="submit">Disconnect</button>
+        </form>
       <% } else { %>
         <% if (relation.incoming) { %>
           <p><%= owner.displayName %> has asked to connect with you.</p>
@@ -19,6 +23,10 @@
         <% } %>
         <% if (relation.outgoing) { %>
           <p>Request sent, waiting for <%= owner.displayName %> to reply.</p>
+          <form method="post" action="/connections/requests/<%= relation.outgoingRequestId %>/cancel">
+            <%- include('partials/csrf') %>
+            <button type="submit">Cancel request</button>
+          </form>
         <% } else if (!relation.incoming) { %>
           <form method="post" action="/owners/<%= owner.id %>/connect">
             <%- include('partials/csrf') %>
