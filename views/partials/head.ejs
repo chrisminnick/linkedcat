@@ -11,6 +11,7 @@
     <% if (locals.currentUser) { %>
       <nav>
         <a href="/owners/search">Find owners</a>
+        <a href="/directory">Directory</a>
         <a href="/owners/<%= locals.currentUser.id %>">My profile</a>
         <a href="/profile/edit">Edit profile</a>
         <% if (locals.currentUser.role === 'admin') { %><a href="/admin/owners">Admin</a><% } %>

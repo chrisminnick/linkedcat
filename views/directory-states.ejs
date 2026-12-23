@@ -1,0 +1,9 @@
+<%- include('partials/head', { title: 'Directory' }) %>
+<h1>Owner directory</h1>
+<% if (states.length === 0) { %>
+  <p role="status">No owners have listed a location yet.</p>
+<% } else { %>
+  <p>Choose a state.</p>
+  <%- include('partials/place-list', { places: states, hrefFor: function (s) { return '/directory/' + s.code; } }) %>
+<% } %>
+<%- include('partials/foot') %>

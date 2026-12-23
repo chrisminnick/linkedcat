@@ -1,0 +1,13 @@
+<%- include('partials/head', { title: 'Owners in ' + cityName + ', ' + stateName }) %>
+<p><a href="/directory">All states</a> · <a href="/directory/<%= code %>">All cities in <%= stateName %></a></p>
+<h1>Owners in <%= cityName %>, <%= stateName %></h1>
+<% if (results.length === 0) { %>
+  <p role="status">No owners have listed <%= cityName %>, <%= stateName %> yet.</p>
+<% } else { %>
+  <%- include('partials/owner-results', { results: results }) %>
+  <nav aria-label="Pages">
+    <% if (page > 1) { %><a href="<%= pageBase %>?page=<%= page - 1 %>">Previous</a><% } %>
+    <% if (hasNext) { %><a href="<%= pageBase %>?page=<%= page + 1 %>">Next</a><% } %>
+  </nav>
+<% } %>
+<%- include('partials/foot') %>

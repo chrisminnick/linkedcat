@@ -47,9 +47,20 @@ export async function searchOwners(
     ORDER BY u."displayName", u."id"
     LIMIT ${SEARCH_PAGE_SIZE + 1} OFFSET ${(page - 1) * SEARCH_PAGE_SIZE}`;
 
-  const pageIds = ids.slice(0, SEARCH_PAGE_SIZE).map((r) => Number(r.id));
+  const owners = await ownerSummaries(
+    prisma,
+    ids.slice(0, SEARCH_PAGE_SIZE).map((r) => Number(r.id)),
+  );
+  return { owners, hasNext: ids.length > SEARCH_PAGE_SIZE };
+}
+
+/** Loads owners for result lists (name, location, cats), keeping the order of ids. */
+export async function ownerSummaries(
+  prisma: PrismaClient,
+  ids: number[],
+): Promise<OwnerSearchResult[]> {
   const rows = await prisma.user.findMany({
-    where: { id: { in: pageIds } },
+    where: { id: { in: ids } },
     select: {
       id: true,
       displayName: true,
@@ -59,6 +70,5 @@ export async function searchOwners(
     },
   });
   const byId = new Map(rows.map((r) => [r.id, r]));
-  const owners = pageIds.flatMap((id) => byId.get(id) ?? []);
-  return { owners, hasNext: ids.length > SEARCH_PAGE_SIZE };
+  return ids.flatMap((id) => byId.get(id) ?? []);
 }

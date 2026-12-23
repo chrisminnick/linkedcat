@@ -1,0 +1,8 @@
+<ul class="places">
+  <% places.forEach(function (place) { %>
+    <li>
+      <a class="place" href="<%= hrefFor(place) %>"><%= place.name %></a>
+      <span class="count"><%= place.count %> <%= place.count === 1 ? 'owner' : 'owners' %></span>
+    </li>
+  <% }) %>
+</ul>

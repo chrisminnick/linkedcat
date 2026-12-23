@@ -9,6 +9,7 @@ import { parsePhotoUpload } from './profiles/photo-upload.js';
 import { loadCurrentUser, requireSignIn } from './auth/guard.js';
 import { sessionMiddleware } from './auth/session.js';
 import { adminRoutes } from './routes/admin.js';
+import { directoryRoutes } from './routes/directory.js';
 import { homeRoutes } from './routes/home.js';
 import { ownerRoutes } from './routes/owners.js';
 import { profileRoutes } from './routes/profile.js';
@@ -50,6 +51,7 @@ export function createApp({ prisma, uploadDir = defaultUploadDir() }: AppDepende
   app.use(homeRoutes());
   app.use(profileRoutes(prisma, uploadDir));
   app.use(ownerRoutes(prisma));
+  app.use(directoryRoutes(prisma));
   app.use(adminRoutes(prisma));
 
   app.use((_req, res) => {

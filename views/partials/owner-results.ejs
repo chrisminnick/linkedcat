@@ -1,0 +1,11 @@
+<ul class="owner-results">
+  <% results.forEach(function (owner) { %>
+    <li>
+      <a class="owner-name" href="/owners/<%= owner.id %>"><%= owner.displayName %></a>
+      <% if (owner.location) { %><span class="location"><%= owner.location %></span><% } %>
+      <% if (owner.cats.length) { %>
+        <span class="cats">Cats: <%= owner.cats.map(function (c) { return c.name; }).join(', ') %></span>
+      <% } %>
+    </li>
+  <% }) %>
+</ul>
