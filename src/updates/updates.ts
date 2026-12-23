@@ -1,4 +1,5 @@
 import type { PrismaClient } from '../generated/prisma/client.js';
+import { connectedIds } from '../connections/connections.js';
 import { checkSpam, type SpamOptions } from '../moderation/spam.js';
 
 export const MAX_UPDATE_LENGTH = 2000;
@@ -142,4 +143,33 @@ export async function deleteUpdate(
 
 export function findUpdate(prisma: PrismaClient, updateId: number) {
   return prisma.update.findUnique({ where: { id: updateId } });
+}
+
+export const FEED_PAGE_SIZE = 20;
+
+/**
+ * Decision D10: the owner's own updates (any status) plus current
+ * connections' published updates, strictly newest first.
+ */
+export async function feedFor(prisma: PrismaClient, userId: number, page: number) {
+  const connected = await connectedIds(prisma, userId);
+  const rows = await prisma.update.findMany({
+    where: {
+      OR: [
+        { authorId: userId },
+        ...(connected.length ? [{ authorId: { in: connected }, status: STATUS_PUBLISHED }] : []),
+      ],
+    },
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    skip: (page - 1) * FEED_PAGE_SIZE,
+    take: FEED_PAGE_SIZE + 1,
+    select: {
+      id: true,
+      text: true,
+      status: true,
+      createdAt: true,
+      author: { select: { id: true, displayName: true } },
+    },
+  });
+  return { updates: rows.slice(0, FEED_PAGE_SIZE), hasNext: rows.length > FEED_PAGE_SIZE };
 }

@@ -15,11 +15,15 @@
 </form>
 
 <h2>Your feed</h2>
-<% if (updates.length === 0) { %>
-  <p>You have not posted any updates yet.</p>
+<% if (updates.length === 0 && page === 1) { %>
+  <p>Nothing here yet. Post an update, or connect with other owners to see theirs.</p>
 <% } else { %>
   <% updates.forEach(function (update) { %>
     <%- include('partials/update', { update: update }) %>
   <% }) %>
+  <nav aria-label="Pages">
+    <% if (page > 1) { %><a href="/?page=<%= page - 1 %>">Newer updates</a><% } %>
+    <% if (hasNext) { %><a href="/?page=<%= page + 1 %>">Older updates</a><% } %>
+  </nav>
 <% } %>
 <%- include('partials/foot') %>

@@ -3,12 +3,12 @@ import type { PrismaClient, User } from '../generated/prisma/client.js';
 import {
   deleteUpdate,
   editUpdate,
+  feedFor,
   findUpdate,
-  ownUpdates,
   publishUpdate,
   STATUS_PENDING,
 } from '../updates/updates.js';
-import { parseId } from './params.js';
+import { pageNumber, parseId } from './params.js';
 
 /** The signed-in home page: compose box and feed. */
 export function homeRoutes(prisma: PrismaClient): Router {
@@ -16,17 +16,21 @@ export function homeRoutes(prisma: PrismaClient): Router {
 
   async function renderHome(
     res: Response,
-    opts: { status?: number; error?: string; draft?: string } = {},
+    opts: { status?: number; error?: string; draft?: string; page?: number } = {},
   ) {
     const me = res.locals.currentUser as User;
+    const page = opts.page ?? 1;
+    const feed = await feedFor(prisma, me.id, page);
     res.status(opts.status ?? 200).render('home', {
-      updates: await ownUpdates(prisma, me.id),
+      updates: feed.updates,
+      page,
+      hasNext: feed.hasNext,
       error: opts.error ?? null,
       draft: opts.draft ?? '',
     });
   }
 
-  router.get('/', (_req, res) => renderHome(res));
+  router.get('/', (req, res) => renderHome(res, { page: pageNumber(req.query.page) }));
 
   router.post('/updates', async (req, res) => {
     const raw = (req.body as Record<string, unknown> | undefined)?.text;

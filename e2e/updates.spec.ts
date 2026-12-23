@@ -23,7 +23,9 @@ test('A4: an update containing only whitespace is rejected with an explanation; 
     page.getByText('Write something before posting. An update cannot be blank.'),
   ).toBeVisible();
   await page.goto('/');
-  await expect(page.getByText('You have not posted any updates yet.')).toBeVisible();
+  await expect(
+    page.getByText('Nothing here yet. Post an update, or connect with other owners to see theirs.'),
+  ).toBeVisible();
   await expect(page.locator('article.update')).toHaveCount(0);
 });
 

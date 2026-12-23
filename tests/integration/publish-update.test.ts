@@ -23,7 +23,9 @@ describe('publishing an update (R2)', () => {
     const home = await tom.get('/');
     expect(home.text).toContain('action="/updates"');
     expect(home.text).toContain('name="text"');
-    expect(home.text).toContain('You have not posted any updates yet.');
+    expect(home.text).toContain(
+      'Nothing here yet. Post an update, or connect with other owners to see theirs.',
+    );
   });
 
   it('publishes a text update and shows it in your feed', async () => {
