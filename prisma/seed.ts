@@ -1,14 +1,12 @@
 import { createPrismaClient } from '../src/db.js';
+import { seedCategories } from '../src/listings/categories.js';
 
-/**
- * Seeds reference data. Must be safe to run more than once.
- * Categories (T19) and other reference data are added by later tasks.
- */
+/** Seeds reference data. Safe to run more than once. */
 async function main(): Promise<void> {
   const prisma = createPrismaClient();
   try {
-    await prisma.$queryRawUnsafe('SELECT 1');
-    console.log('Seed complete: nothing to seed yet.');
+    const { topLevel, subcategories } = await seedCategories(prisma);
+    console.log(`Seed complete: ${topLevel} top-level categories, ${subcategories} subcategories.`);
   } finally {
     await prisma.$disconnect();
   }

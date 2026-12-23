@@ -95,3 +95,16 @@ model Update {
   @@index([authorId, createdAt])
   @@index([status])
 }
+
+/// A listing category (D6). Top-level categories have no parent; subcategories
+/// have a top-level parent. Two levels only.
+model Category {
+  id        Int        @id @default(autoincrement())
+  name      String
+  parentId  Int?
+  parent    Category?  @relation("Subcategories", fields: [parentId], references: [id], onDelete: Restrict)
+  children  Category[] @relation("Subcategories")
+  createdAt DateTime   @default(now())
+
+  @@unique([parentId, name])
+}
