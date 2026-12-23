@@ -60,7 +60,7 @@ These extend the spec's A1 to A6 for requirements that have no spec scenario.
 | A19 | D1, D13 | An owner edits and deletes their own update, and edits are validated the same way as new updates. Editing or deleting someone else's update is forbidden. A deleted update is gone from every feed. |
 | A20 | D10, D7 | The feed is newest first and includes the owner's own updates. Approving a request shows the new connection's older updates. After a disconnect, those updates disappear. Updates from owners who aren't connected, whose request is pending, or who were denied never appear. Held updates appear only to their author (marked "pending review") and to admins. |
 | A21 | D6 | After a fresh setup, the three top-level categories and their seeded subcategories exist. |
-| A22 | D6, D13 | An admin adds a category and a subcategory, and both appear in the listing form and the filter. A non-admin can't add categories. |
+| A22 | D6, D13, N7 | An admin adds a category and a subcategory, and both appear in the listing form and the filter. An admin renames and deletes a category (following N9). A non-admin can't add, rename or delete categories. |
 | A23 | D5, D13 | Creating a listing requires name, category and description, and each missing field gets its own explanation. Location and URL are optional. A URL that isn't http or https is rejected. |
 | A24 | D5, D13 | An owner edits and deletes their own listing. Editing or deleting someone else's listing is forbidden. An admin can edit and delete any listing. |
 | A25 | D4, R3 | Listing details show name, category, description, and location and URL when present, plus the poster's display name linking to their profile. |
@@ -96,9 +96,10 @@ them blocks T01 or T02.**
 | N3  | Which profile fields are required? | **Decided 2026-12-23:** owner name only. Cats and location are optional. Owners with no location don't appear in the directory but can still be found by search. | T06 |
 | N4  | What is the password rule? | **Decided 2026-12-23:** at least 8 characters, including at least one number and at least one uppercase letter. | T03 |
 | N5  | Are password reset, email verification and account deletion in v1? | **Decided 2026-12-23:** no, all out of scope. | T03 |
-| N6  | Does editing an update or listing re-run the spam check? | Yes for owners. Admin edits skip it. | T17 |
-| N7  | Can admins rename or delete categories, or only add them? | Add only. | T20 |
-| N8  | Is there a deployment target, or does the app run locally only? | Local only for v1. Hosting is out of scope. | T26 |
+| N6  | Does editing an update or listing re-run the spam check? | **Decided 2026-12-23:** yes for owners. Admin edits skip it. | T17 |
+| N7  | Can admins rename or delete categories, or only add them? | **Decided 2026-12-23:** admins can add, edit (rename) and delete categories and subcategories. | T20 |
+| N8  | Is there a deployment target, or does the app run locally only? | **Decided 2026-12-23:** local only for v1. Hosting is out of scope. | T26 |
+| N9  | When an admin deletes a category, what happens to its subcategories and its listings? | Deleting is refused while the category has subcategories or listings; the admin must move or delete those first. | T20 |
 
 ---
 
@@ -256,7 +257,7 @@ the command run plus a passing excerpt naming the tests.
 
 **T20: Admin category management**
 - **Requirements:** D6, D13 (N7). **Prerequisites:** T05, T19.
-- **Scope:** An admin form for adding a top-level category or a subcategory. *Not in scope:* rename and delete (unless N7 changes).
+- **Scope:** Admin pages to add, rename and delete top-level categories and subcategories (N7), with deletion following N9.
 - **Checks:** A22 (the filter part is re-run in T23).
 - **Evidence:** Test evidence.
 
