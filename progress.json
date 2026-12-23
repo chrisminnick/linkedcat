@@ -171,8 +171,17 @@
     "checks": [
       "A12"
     ],
-    "status": "not started",
-    "evidence": []
+    "status": "complete",
+    "evidence": [
+      "A12 verified 2026-12-23 on a fresh `git clone` of commit 08049ed; npm ci 0 vulnerabilities; db:setup applied 6 migrations",
+      "npm test: Test Files 13 passed (13), Tests 135 passed (135)",
+      "tests/integration/search.test.ts: finds owners by partial any-case owner name ('whit'), cat name ('ziggy'), city ('las cru'), state name ('texas'), part of a state name ('new mex'), state code ('OR'), and across fields ('austin' -> city match + name match); results link to profile with location and 'Cats: Pepper, Ziggy'; no match -> 'No owners match \u201czebra\u201d.' (D13); %, _ and 'a%n' match nothing; empty/blank query shows form only; >100 characters -> 400 with explanation; query re-shown escaped; sign-in required (N1); header link 'Find owners'; 25 matches paginate 20 + 5 with Next/Previous links",
+      "tests/unit/state-match.test.ts: code matches exactly in any case; 'q' (in no state name) matches no code; part of a name matches ('new mex' -> NM, 'CAROLINA' -> NC, SC); unrelated text matches nothing",
+      "Defect found by tests and fixed in 08049ed: Prisma `contains` on SQLite treated % and _ as wildcards ('%' matched every owner); search now uses parameterized instr()",
+      "Note: a mutation allowing partial state-code matches is behaviorally equivalent (every letter in any code also appears in some state name), so no test can detect it",
+      "npm run e2e: 13 passed, incl. 'A12: an owner finds another owner by name, cat, city and state; no match is explained'",
+      "Lint clean; typecheck 0 errors"
+    ]
   },
   {
     "task": "T10",
