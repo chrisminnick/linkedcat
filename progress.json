@@ -412,8 +412,16 @@
     "checks": [
       "A22"
     ],
-    "status": "not started",
-    "evidence": []
+    "status": "complete",
+    "evidence": [
+      "Scope notes: A22's 'appears in the listing form' part is checked in T21 and 'appears in the filter' in T23; N9's 'no listings' part of 'empty' is added and tested in T21, when listings exist",
+      "Verified 2026-12-23 on a fresh `git clone` of commit cc45fb5; npm ci 0 vulnerabilities; db:setup applied 9 migrations",
+      "npm test: Test Files 25 passed (25), Tests 266 passed (266)",
+      "tests/integration/admin-categories.test.ts: admin page shows the tree with rename/delete controls and is linked from admin nav; adds top-level 'Pet events' and subcategory 'Cat shows' (flash 'Added \u201cCat shows\u201d.'); renames Grooming; deletes empty Grooming (N9); deleting 'Pet services' (has subcategories) -> 400 with explanation, kept; blank, over-60 and duplicate-ignoring-case names refused with no change; duplicate subcategory under the same parent refused but allowed under another; subcategory of a subcategory refused (two levels); rename to a sibling's name refused; unknown ids -> 404",
+      "D13: a non-admin gets 403 on the page and on add, rename and delete; count and names unchanged",
+      "npm run e2e: 28 passed, incl. 'A22: an admin adds, renames and deletes categories; non-empty ones are kept; owners are forbidden'",
+      "Lint clean; typecheck 0 errors"
+    ]
   },
   {
     "task": "T21",
