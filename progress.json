@@ -303,8 +303,15 @@
     "checks": [
       "A17"
     ],
-    "status": "not started",
-    "evidence": []
+    "status": "complete",
+    "evidence": [
+      "A17 verified 2026-12-23 on a fresh `git clone` of commit 8fa3f76; npm ci 0 vulnerabilities",
+      "npm test: Test Files 19 passed (19), Tests 213 passed (213); tests/unit/spam.test.ts: 25 passed",
+      "Fixture set tests/fixtures/spam/samples.json: all 9 spam samples flagged (links x2, blocked phrase x3, repeated characters, repeated words, duplicate recent post, posting too often); all 11 normal samples pass with no reasons (2 links, 'Free kitten toys', 'Meow meow meow', '!!!' x3, 'Click the link', duplicate older than 24 h, 4 posts in 10 min, 'Casimir')",
+      "Rule tests: each rule's explanation text; exact limits allowed (2 links, 9-char run, 4 repeated words, 5th post in 10 min); blocked phrases match whole words only ('Casinova', 'casinos' pass, 'Casino.' flagged); injected clock controls the rate rule; custom config honoured",
+      "Mutation checks: link limit off by one -> 3 failures; rate rule ignoring the injected clock -> 3 failures; restored -> all pass",
+      "Lint clean; typecheck 0 errors; npm run e2e 22 passed (no UI change)"
+    ]
   },
   {
     "task": "T16",
