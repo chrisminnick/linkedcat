@@ -93,7 +93,7 @@ them blocks T01 or T02.**
 |-----|----------|------------------|--------|
 | N1  | Can signed-out visitors see anything besides sign-up and sign-in? | **Decided 2026-12-23:** no. Every other page requires sign-in. | T04 |
 | N2  | Are "display name" (registration) and "owner name" (profile) the same field? | **Decided 2026-12-23:** same field. It's set at sign-up and editable on the profile. | T03 |
-| N3  | Which profile fields are required? | Owner name only. Cats and location are optional. Owners with no location don't appear in the directory but can still be found by search. | T06 |
+| N3  | Which profile fields are required? | **Decided 2026-12-23:** owner name only. Cats and location are optional. Owners with no location don't appear in the directory but can still be found by search. | T06 |
 | N4  | What is the password rule? | **Decided 2026-12-23:** at least 8 characters, including at least one number and at least one uppercase letter. | T03 |
 | N5  | Are password reset, email verification and account deletion in v1? | **Decided 2026-12-23:** no, all out of scope. | T03 |
 | N6  | Does editing an update or listing re-run the spam check? | Yes for owners. Admin edits skip it. | T17 |
