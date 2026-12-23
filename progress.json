@@ -325,8 +325,18 @@
       "A4",
       "A18"
     ],
-    "status": "not started",
-    "evidence": []
+    "status": "complete",
+    "evidence": [
+      "A4 and A18 verified 2026-12-23 on a fresh `git clone` of commit 5f4082f; npm ci 0 vulnerabilities; db:setup applied 8 migrations (incl. add_updates)",
+      "npm test: Test Files 21 passed (21), Tests 228 passed (228)",
+      "tests/integration/publish-update.test.ts (R2): home has compose box and empty-feed text; posting stores trimmed text with status published, flash 'Your update has been posted.', text shown with line break; own updates newest first; text escaped; no CSRF / signed out -> 403 and nothing stored",
+      "A4: empty, spaces-only and mixed-whitespace updates -> 400 'Write something before posting. An update cannot be blank.', Update count 0",
+      "A18: exactly 2,000 characters accepted; 2,001 -> 400 'Updates can be at most 2,000 characters. This one has 2,001.' with the draft kept, Update count 0; 2,000 emoji accepted (counted as characters); limit applied after trimming",
+      "D7: casino + 3 links -> stored as pending with both reasons, flash 'Your update is waiting for review before others can see it.', shown as 'Pending review'; second identical update within a day -> pending (author's recent updates used)",
+      "tests/integration/errors.test.ts: a 70 KB form -> 413 'That was too much to send at once.' with no stack trace, nothing stored",
+      "npm run e2e: 25 passed, incl. 'R2: an owner posts a text update and sees it in their feed', 'A4: an update containing only whitespace is rejected with an explanation; no post is created', 'A18: an update over 2,000 characters is rejected and keeps the draft'",
+      "Lint clean; typecheck 0 errors"
+    ]
   },
   {
     "task": "T17",
