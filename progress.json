@@ -434,8 +434,17 @@
     "checks": [
       "A23"
     ],
-    "status": "not started",
-    "evidence": []
+    "status": "complete",
+    "evidence": [
+      "A23 verified 2026-12-23 on a fresh `git clone` of commit b7a74de; npm ci 0 vulnerabilities; db:setup applied 10 migrations (incl. add_listings)",
+      "npm test: Test Files 26 passed (26), Tests 283 passed (283)",
+      "tests/integration/create-listing.test.ts: form groups categories under their parents (top-level choice shown as 'Pet services (general)'); listing with every field stored and owned by the creator (flash 'Your listing has been created.'); required-only listing stores null location and URL; blank name, category and description each explained together, nothing created; unknown category, name over 100, description over 2,000, city without state, state without city, javascript:, ftp: and non-URL web addresses each refused with an explanation, nothing created; entered values kept after an error; spammy listing held as pending with reasons (D7); no CSRF token -> 403; signed out -> redirect to sign-in",
+      "A22 form part: a subcategory added by an admin appears in the listing form",
+      "N9 listings part: deleting a category with a listing -> 400 ('\u201cGrooming\u201d still has listings. Move or delete them before deleting it.'), kept; the database also refuses (onDelete: Restrict)",
+      "Mutation check: allowing any URL scheme -> 2 failures; restored -> all pass",
+      "npm run e2e: 29 passed, incl. 'A23: an owner creates a listing; missing required fields are each explained'",
+      "Lint clean; typecheck 0 errors"
+    ]
   },
   {
     "task": "T22",
