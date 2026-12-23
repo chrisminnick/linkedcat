@@ -88,8 +88,18 @@
     "checks": [
       "A9"
     ],
-    "status": "not started",
-    "evidence": []
+    "status": "complete",
+    "evidence": [
+      "A9 verified 2026-12-23 on a fresh `git clone` of commit 120fefc; npm ci 0 vulnerabilities; db:setup applied 4 migrations (incl. add_user_role)",
+      "npm test: Test Files 6 passed (6), Tests 55 passed (55)",
+      "tests/integration/admin.test.ts (bootstrap): new sign-ups have role 'owner'; createAdmin creates an admin with argon2id hash; applies sign-up rules (weak password -> no account); promotes an existing account without changing its password; reports 'already-admin' for an existing admin; `scripts/admin-create.ts` creates an admin that can sign in and reach /admin/owners; bad input exits 1 with explanations on stderr",
+      "tests/integration/admin.test.ts (promotion): admin sees owners list and promotes Tom (role becomes admin, notice 'Tom is now an admin.'); promoted owner can then use admin pages; unknown owner -> 404; promotion without CSRF token -> 403, role unchanged; only admins see the Admin link",
+      "tests/integration/admin.test.ts (D13): non-admin gets 403 'Only admins can do that.' on /admin/owners and on promoting another owner or themselves, all roles stay 'owner'; signed-out visitors redirected to /sign-in?next=%2Fadmin%2Fowners",
+      "Mutation check: disabling the admin guard -> 2 failures; restored -> all pass",
+      "npm run e2e: 9 passed, incl. 'A9: a non-admin has no Admin link and is forbidden from admin pages' and 'A9: the command-line admin promotes an owner, who can then use admin pages'",
+      "Manual CLI check on fresh clone: first run 'Created admin first@example.com.'; re-run for an existing admin now prints '<email> is already an admin; nothing changed.'",
+      "Lint clean; typecheck 0 errors (now also covers scripts/ and prisma/)"
+    ]
   },
   {
     "task": "T06",
