@@ -1,0 +1,38 @@
+{
+  "spam": [
+    {
+      "text": "Best deals at http://a.example http://b.example http://c.example",
+      "reason": "links"
+    },
+    {
+      "text": "visit www.one.example and www.two.example and https://three.example now",
+      "reason": "links"
+    },
+    { "text": "Win big at the CASINO tonight", "reason": "banned" },
+    { "text": "Cheap Viagra shipped fast", "reason": "banned" },
+    { "text": "Get free money for your cat, just click here", "reason": "banned" },
+    { "text": "Amazing!!!!!!!!!!!!", "reason": "repeated" },
+    { "text": "buy buy buy buy buy my cat treats", "reason": "repeated" },
+    { "text": "Visit my shop", "recentTexts": ["Visit my shop"], "reason": "duplicate" },
+    { "text": "Another update", "recentMinutesAgo": [1, 2, 3, 4, 5], "reason": "rate" }
+  ],
+  "normal": [
+    { "text": "Whiskers learned to open the cupboard today. Send help." },
+    {
+      "text": "Our vet clinic list is at https://vets.example and the shelter is https://shelter.example"
+    },
+    { "text": "Free kitten toys at the shelter this weekend!" },
+    { "text": "Does anyone know a good groomer in Austin? Mittens hates baths." },
+    { "text": "Meow meow meow, said Luna, three times, as usual." },
+    { "text": "Pepper turned 10 today!!! 🎂" },
+    { "text": "Click the link on our vet's page to book (not affiliated)." },
+    { "text": "Weekly update", "recentTexts": ["Daily update"], "recentMinutesAgo": [60, 120] },
+    {
+      "text": "Same text as last week",
+      "recentTexts": ["Same text as last week"],
+      "recentMinutesAgo": [10080]
+    },
+    { "text": "Busy day", "recentMinutesAgo": [1, 2, 3, 4] },
+    { "text": "Casimir the cat says hi" }
+  ]
+}
