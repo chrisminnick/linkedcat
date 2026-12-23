@@ -393,8 +393,15 @@
     "checks": [
       "A21"
     ],
-    "status": "not started",
-    "evidence": []
+    "status": "complete",
+    "evidence": [
+      "A21 verified 2026-12-23 on a fresh `git clone` of commit 576f4d7; npm ci 0 vulnerabilities; db:setup applied 9 migrations (incl. add_categories) and printed 'Seed complete: 3 top-level categories, 14 subcategories.'",
+      "Fresh clone: running db:seed a second time printed the same summary and dev.db still has 17 Category rows (idempotent)",
+      "npm test: Test Files 24 passed (24), Tests 253 passed (253)",
+      "tests/integration/categories-seed.test.ts: top-level Pet products, Pet questions, Pet services with the 5/5/4 subcategories from plan section 6; 17 rows; re-running keeps 17; every subcategory's parent is top-level (two levels); `prisma db seed` prints the summary",
+      "npm run e2e: 27 passed (e2e server now seeds its database)",
+      "Lint clean; typecheck 0 errors"
+    ]
   },
   {
     "task": "T20",
