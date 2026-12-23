@@ -110,8 +110,16 @@
     "checks": [
       "A10"
     ],
-    "status": "not started",
-    "evidence": []
+    "status": "complete",
+    "evidence": [
+      "A10 verified 2026-12-23 on a fresh `git clone` of commit cd4b145; npm ci 0 vulnerabilities; db:setup applied 5 migrations (incl. add_profile_and_cats)",
+      "npm test: Test Files 8 passed (8), Tests 85 passed (85)",
+      "tests/unit/profile-validation.test.ts: US_STATES has 50 states + DC with unique codes; name trimmed and spaces collapsed; no location accepted (N3); rejects blank/over-50 owner name, unknown state, city without state, state without city, city over 100; cat name trimmed, blank and over-50 rejected",
+      "tests/integration/profile.test.ts: edit form shows current name; saves name, state, city; adds three cats and removes one (order kept); profile and cats persist after sign-out and sign-in; clearing both state and city stores null; each invalid save returns 400 with explanation and leaves stored values unchanged; new owner name shown across app; blank/long cat names rejected; duplicate cat name rejected ignoring case; 20-cat limit enforced; removing another owner's cat -> 404 and cat kept (D13); saves need CSRF token and sign-in; names HTML-escaped",
+      "Mutation check: dropping the owner condition from cat removal -> 1 failure; restored -> all pass",
+      "npm run e2e: 10 passed, incl. 'A10: an owner edits their profile and it persists after signing out and back in' (name, OR/Portland, 3 cats added, 1 removed, state-without-city error, values persist after sign-out/in)",
+      "Lint clean; typecheck 0 errors"
+    ]
   },
   {
     "task": "T07",
