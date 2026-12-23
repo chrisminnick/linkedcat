@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { registerOwner } from '../accounts/registration.js';
+import { redirectIfSignedIn } from '../auth/guard.js';
 
 function field(body: unknown, name: string): string {
   const value = (body as Record<string, unknown> | undefined)?.[name];
@@ -10,11 +11,11 @@ function field(body: unknown, name: string): string {
 export function registerRoutes(prisma: PrismaClient): Router {
   const router = Router();
 
-  router.get('/register', (_req, res) => {
+  router.get('/register', redirectIfSignedIn, (_req, res) => {
     res.render('register', { values: { email: '', displayName: '' }, errors: {} });
   });
 
-  router.post('/register', async (req, res) => {
+  router.post('/register', redirectIfSignedIn, async (req, res) => {
     const input = {
       email: field(req.body, 'email'),
       password: field(req.body, 'password'),

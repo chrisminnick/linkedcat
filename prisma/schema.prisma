@@ -18,3 +18,12 @@ model User {
   displayName  String
   createdAt    DateTime @default(now())
 }
+
+/// Server-side session data for express-session.
+model Session {
+  sid       String   @id
+  data      String
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}

@@ -40,7 +40,11 @@ npm start        # http://localhost:3000 (set PORT to change)
 npm run dev      # restart on file changes
 ```
 
-`GET /health` returns a page confirming the app is running.
+`GET /health` returns a page confirming the app is running. Every other page
+except sign-up (`/register`) and sign-in (`/sign-in`) requires signing in.
+
+Set `SESSION_SECRET` when `NODE_ENV=production`; the app refuses to start
+without it. Sessions are stored in the database and last 7 days.
 
 ## Quality gates
 

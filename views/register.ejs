@@ -4,6 +4,7 @@
   <p role="alert">Please fix the problems below.</p>
 <% } %>
 <form method="post" action="/register" novalidate>
+  <%- include('partials/csrf') %>
   <p>
     <label for="email">Email</label>
     <input id="email" name="email" type="email" autocomplete="email" value="<%= values.email %>"
@@ -25,4 +26,5 @@
   </p>
   <button type="submit">Create account</button>
 </form>
+<p>Already have an account? <a href="/sign-in">Sign in</a></p>
 <%- include('partials/foot') %>

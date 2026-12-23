@@ -6,5 +6,13 @@
   <title><%= title %> · LinkedCat</title>
 </head>
 <body>
-  <header><strong>LinkedCat</strong></header>
+  <header>
+    <strong>LinkedCat</strong>
+    <% if (locals.currentUser) { %>
+      <form method="post" action="/sign-out" class="sign-out">
+        <%- include('csrf') %>
+        <button type="submit">Sign out</button>
+      </form>
+    <% } %>
+  </header>
   <main>
