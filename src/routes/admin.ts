@@ -2,14 +2,9 @@ import { Router } from 'express';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { promoteToAdmin } from '../accounts/admin.js';
 import { requireAdmin } from '../auth/guard.js';
-import { parseId } from './params.js';
+import { pageNumber, parseId } from './params.js';
 
 export const PAGE_SIZE = 20;
-
-function pageNumber(value: unknown): number {
-  const n = typeof value === 'string' ? Number.parseInt(value, 10) : 1;
-  return Number.isFinite(n) && n > 0 ? n : 1;
-}
 
 export function adminRoutes(prisma: PrismaClient): Router {
   const router = Router();

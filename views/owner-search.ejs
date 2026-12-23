@@ -1,0 +1,30 @@
+<%- include('partials/head', { title: 'Find owners' }) %>
+<h1>Find owners</h1>
+<form method="get" action="/owners/search" role="search">
+  <label for="q">Search by owner name, cat name, city or state</label>
+  <input id="q" name="q" type="search" value="<%= q %>"
+    <% if (error) { %>aria-invalid="true" aria-describedby="q-errors"<% } %>>
+  <button type="submit">Search</button>
+  <%- include('partials/field-errors', { id: 'q', messages: error ? [error] : [] }) %>
+</form>
+
+<% if (results && results.length === 0) { %>
+  <p role="status">No owners match “<%= q %>”. Try a different name, city or state.</p>
+<% } else if (results) { %>
+  <ul class="owner-results">
+    <% results.forEach(function (owner) { %>
+      <li>
+        <a class="owner-name" href="/owners/<%= owner.id %>"><%= owner.displayName %></a>
+        <% if (owner.location) { %><span class="location"><%= owner.location %></span><% } %>
+        <% if (owner.cats.length) { %>
+          <span class="cats">Cats: <%= owner.cats.map(function (c) { return c.name; }).join(', ') %></span>
+        <% } %>
+      </li>
+    <% }) %>
+  </ul>
+  <nav aria-label="Pages">
+    <% if (page > 1) { %><a href="/owners/search?q=<%= encodeURIComponent(q) %>&amp;page=<%= page - 1 %>">Previous</a><% } %>
+    <% if (hasNext) { %><a href="/owners/search?q=<%= encodeURIComponent(q) %>&amp;page=<%= page + 1 %>">Next</a><% } %>
+  </nav>
+<% } %>
+<%- include('partials/foot') %>

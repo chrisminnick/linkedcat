@@ -1,0 +1,64 @@
+import { Prisma, type PrismaClient } from '../generated/prisma/client.js';
+import { US_STATES } from './us-states.js';
+
+export const SEARCH_MAX_LENGTH = 100;
+export const SEARCH_PAGE_SIZE = 20;
+
+/** State codes whose code equals the query, or whose name contains it (case ignored). */
+export function matchingStateCodes(query: string): string[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+  return US_STATES.filter(
+    (s) => s.code.toLowerCase() === q || s.name.toLowerCase().includes(q),
+  ).map((s) => s.code);
+}
+
+export interface OwnerSearchResult {
+  id: number;
+  displayName: string;
+  city: string | null;
+  state: string | null;
+  cats: { name: string }[];
+}
+
+/**
+ * Decision D4: finds owners whose owner name, cat name or city contains the
+ * query, or whose state matches it. Uses instr() rather than LIKE so % and _
+ * are ordinary characters. SQLite lower() folds ASCII letters only.
+ */
+export async function searchOwners(
+  prisma: PrismaClient,
+  query: string,
+  page: number,
+): Promise<{ owners: OwnerSearchResult[]; hasNext: boolean }> {
+  const q = query.trim().toLowerCase();
+  const states = matchingStateCodes(q);
+  const stateClause = states.length
+    ? Prisma.sql`OR u."state" IN (${Prisma.join(states)})`
+    : Prisma.empty;
+  const ids = await prisma.$queryRaw<{ id: number | bigint }[]>`
+    SELECT u."id" FROM "User" u
+    WHERE instr(lower(u."displayName"), ${q}) > 0
+       OR instr(lower(coalesce(u."city", '')), ${q}) > 0
+       OR EXISTS (
+         SELECT 1 FROM "Cat" c WHERE c."ownerId" = u."id" AND instr(lower(c."name"), ${q}) > 0
+       )
+       ${stateClause}
+    ORDER BY u."displayName", u."id"
+    LIMIT ${SEARCH_PAGE_SIZE + 1} OFFSET ${(page - 1) * SEARCH_PAGE_SIZE}`;
+
+  const pageIds = ids.slice(0, SEARCH_PAGE_SIZE).map((r) => Number(r.id));
+  const rows = await prisma.user.findMany({
+    where: { id: { in: pageIds } },
+    select: {
+      id: true,
+      displayName: true,
+      city: true,
+      state: true,
+      cats: { select: { name: true }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
+    },
+  });
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  const owners = pageIds.flatMap((id) => byId.get(id) ?? []);
+  return { owners, hasNext: ids.length > SEARCH_PAGE_SIZE };
+}

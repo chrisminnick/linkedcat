@@ -2,10 +2,36 @@ import { Router } from 'express';
 import type { PrismaClient, User } from '../generated/prisma/client.js';
 import { formatLocation } from '../profiles/format.js';
 import { catsOf } from '../profiles/profile.js';
-import { parseId } from './params.js';
+import { SEARCH_MAX_LENGTH, searchOwners } from '../profiles/search.js';
+import { pageNumber, parseId } from './params.js';
 
 export function ownerRoutes(prisma: PrismaClient): Router {
   const router = Router();
+
+  // Registered before /owners/:id so "search" is not read as an id.
+  router.get('/owners/search', async (req, res) => {
+    const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+    const page = pageNumber(req.query.page);
+    if (q.length > SEARCH_MAX_LENGTH) {
+      res.status(400).render('owner-search', {
+        q,
+        page,
+        results: null,
+        hasNext: false,
+        error: `Search must be ${SEARCH_MAX_LENGTH} characters or fewer.`,
+      });
+      return;
+    }
+    const found = q ? await searchOwners(prisma, q, page) : null;
+    res.render('owner-search', {
+      q,
+      page,
+      results:
+        found?.owners.map((o) => ({ ...o, location: formatLocation(o.city, o.state) })) ?? null,
+      hasNext: found?.hasNext ?? false,
+      error: null,
+    });
+  });
 
   router.get('/owners/:id', async (req, res) => {
     const id = parseId(req.params.id);
