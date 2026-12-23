@@ -1,0 +1,347 @@
+[
+  {
+    "task": "T01",
+    "requirements": [
+      "D12"
+    ],
+    "checks": [
+      "T01.1"
+    ],
+    "status": "not started",
+    "evidence": []
+  },
+  {
+    "task": "T02",
+    "requirements": [
+      "R1",
+      "D12"
+    ],
+    "checks": [
+      "T02.1"
+    ],
+    "status": "not started",
+    "evidence": []
+  },
+  {
+    "task": "T03",
+    "requirements": [
+      "D2",
+      "D13"
+    ],
+    "checks": [
+      "A7"
+    ],
+    "status": "not started",
+    "evidence": []
+  },
+  {
+    "task": "T04",
+    "requirements": [
+      "D2",
+      "D13",
+      "R1"
+    ],
+    "checks": [
+      "A8"
+    ],
+    "status": "not started",
+    "evidence": []
+  },
+  {
+    "task": "T05",
+    "requirements": [
+      "D8",
+      "D13"
+    ],
+    "checks": [
+      "A9"
+    ],
+    "status": "not started",
+    "evidence": []
+  },
+  {
+    "task": "T06",
+    "requirements": [
+      "D3",
+      "R1"
+    ],
+    "checks": [
+      "A10"
+    ],
+    "status": "not started",
+    "evidence": []
+  },
+  {
+    "task": "T07",
+    "requirements": [
+      "D3",
+      "D13"
+    ],
+    "checks": [
+      "A11"
+    ],
+    "status": "not started",
+    "evidence": []
+  },
+  {
+    "task": "T08",
+    "requirements": [
+      "R1",
+      "D3"
+    ],
+    "checks": [
+      "T08.1"
+    ],
+    "status": "not started",
+    "evidence": []
+  },
+  {
+    "task": "T09",
+    "requirements": [
+      "R1",
+      "D4",
+      "D13"
+    ],
+    "checks": [
+      "A12"
+    ],
+    "status": "not started",
+    "evidence": []
+  },
+  {
+    "task": "T10",
+    "requirements": [
+      "R1",
+      "D4"
+    ],
+    "checks": [
+      "A13"
+    ],
+    "status": "not started",
+    "evidence": []
+  },
+  {
+    "task": "T11",
+    "requirements": [
+      "R1",
+      "D11",
+      "D13"
+    ],
+    "checks": [
+      "A1",
+      "A14"
+    ],
+    "status": "not started",
+    "evidence": []
+  },
+  {
+    "task": "T12",
+    "requirements": [
+      "R1",
+      "D11"
+    ],
+    "checks": [
+      "A1",
+      "A6",
+      "A15"
+    ],
+    "status": "not started",
+    "evidence": []
+  },
+  {
+    "task": "T13",
+    "requirements": [
+      "R1",
+      "D11"
+    ],
+    "checks": [
+      "A1",
+      "A16"
+    ],
+    "status": "not started",
+    "evidence": []
+  },
+  {
+    "task": "T14",
+    "requirements": [
+      "R1"
+    ],
+    "checks": [
+      "A1",
+      "A6"
+    ],
+    "status": "not started",
+    "evidence": []
+  },
+  {
+    "task": "T15",
+    "requirements": [
+      "D7"
+    ],
+    "checks": [
+      "A17"
+    ],
+    "status": "not started",
+    "evidence": []
+  },
+  {
+    "task": "T16",
+    "requirements": [
+      "R2",
+      "D1",
+      "D7",
+      "D13"
+    ],
+    "checks": [
+      "A4",
+      "A18"
+    ],
+    "status": "not started",
+    "evidence": []
+  },
+  {
+    "task": "T17",
+    "requirements": [
+      "D1",
+      "D13"
+    ],
+    "checks": [
+      "A19"
+    ],
+    "status": "not started",
+    "evidence": []
+  },
+  {
+    "task": "T18",
+    "requirements": [
+      "R2",
+      "D10",
+      "D7"
+    ],
+    "checks": [
+      "A2",
+      "A20",
+      "A19"
+    ],
+    "status": "not started",
+    "evidence": []
+  },
+  {
+    "task": "T19",
+    "requirements": [
+      "R3",
+      "D6"
+    ],
+    "checks": [
+      "A21"
+    ],
+    "status": "not started",
+    "evidence": []
+  },
+  {
+    "task": "T20",
+    "requirements": [
+      "D6",
+      "D13"
+    ],
+    "checks": [
+      "A22"
+    ],
+    "status": "not started",
+    "evidence": []
+  },
+  {
+    "task": "T21",
+    "requirements": [
+      "R3",
+      "D5",
+      "D7",
+      "D13"
+    ],
+    "checks": [
+      "A23"
+    ],
+    "status": "not started",
+    "evidence": []
+  },
+  {
+    "task": "T22",
+    "requirements": [
+      "D5",
+      "D13"
+    ],
+    "checks": [
+      "A24"
+    ],
+    "status": "not started",
+    "evidence": []
+  },
+  {
+    "task": "T23",
+    "requirements": [
+      "R3",
+      "D6",
+      "D13"
+    ],
+    "checks": [
+      "A3",
+      "A5",
+      "A27",
+      "A22"
+    ],
+    "status": "not started",
+    "evidence": []
+  },
+  {
+    "task": "T24",
+    "requirements": [
+      "R3",
+      "D4"
+    ],
+    "checks": [
+      "A3",
+      "A25"
+    ],
+    "status": "not started",
+    "evidence": []
+  },
+  {
+    "task": "T25",
+    "requirements": [
+      "D7"
+    ],
+    "checks": [
+      "A26"
+    ],
+    "status": "not started",
+    "evidence": []
+  },
+  {
+    "task": "T26",
+    "requirements": [
+      "R1",
+      "R2",
+      "R3",
+      "D1",
+      "D2",
+      "D3",
+      "D4",
+      "D5",
+      "D6",
+      "D7",
+      "D8",
+      "D9",
+      "D10",
+      "D11",
+      "D12",
+      "D13"
+    ],
+    "checks": [
+      "T26.1",
+      "T26.2",
+      "T26.3"
+    ],
+    "status": "not started",
+    "evidence": []
+  }
+]
