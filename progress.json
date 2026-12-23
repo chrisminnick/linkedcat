@@ -130,8 +130,17 @@
     "checks": [
       "A11"
     ],
-    "status": "not started",
-    "evidence": []
+    "status": "complete",
+    "evidence": [
+      "A11 verified 2026-12-23 on a fresh `git clone` of commit d10c455; npm ci 0 vulnerabilities; db:setup applied 6 migrations (incl. add_profile_photo)",
+      "npm test: Test Files 10 passed (10), Tests 106 passed (106)",
+      "Fixtures: real 64x48 JPEG, PNG and WebP drawn by headless Chromium (`file` confirms each), a text file named .png, and a PNG named .jpg",
+      "tests/unit/image-type.test.ts: detects JPEG, PNG, WebP by signature (PNG named .jpg detected as png); rejects text-as-.png, empty, non-WebP RIFF, GIF",
+      "tests/integration/photo.test.ts: JPEG/PNG/WebP each accepted, stored byte-for-byte under a random name, shown on profile, served with the right Content-Type and nosniff; stored extension follows real type; exactly 5 MB accepted; replacing deletes the old file; text-as-.png and 5 MB + 1 byte each rejected with 400 + explanation, previous photo and file kept (D13); no file -> 'Choose a photo to upload.'; upload without CSRF token -> 403, nothing stored; signed-out upload redirected, nothing stored; multipart body cannot skip CSRF on other routes; photos need sign-in; traversal and unknown names -> 404",
+      "Mutation checks: skipping the signature check -> 1 failure; skipping the filename pattern -> 1 failure; restored -> all pass",
+      "npm run e2e: 11 passed, incl. 'A11: an owner uploads, replaces and keeps a photo; bad files are explained' (image renders at naturalWidth 64 under helmet CSP; wrong type and >5 MB explained; previous photo still shown)",
+      "Lint clean; typecheck 0 errors"
+    ]
   },
   {
     "task": "T08",
