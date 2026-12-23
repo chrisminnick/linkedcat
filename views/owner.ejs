@@ -6,6 +6,28 @@
   <h1><%= owner.displayName %></h1>
   <p class="location"><%= location || 'Location not shared.' %></p>
 
+  <% if (notice) { %><p role="status"><%= notice %></p><% } %>
+  <% if (error) { %><p role="alert"><%= error %></p><% } %>
+  <% if (!relation.self) { %>
+    <section class="connection" aria-label="Connection">
+      <% if (relation.connected) { %>
+        <p>You are connected with <%= owner.displayName %>.</p>
+      <% } else { %>
+        <% if (relation.incoming) { %>
+          <p><%= owner.displayName %> has asked to connect with you.</p>
+        <% } %>
+        <% if (relation.outgoing) { %>
+          <p>Request sent, waiting for <%= owner.displayName %> to reply.</p>
+        <% } else if (!relation.incoming) { %>
+          <form method="post" action="/owners/<%= owner.id %>/connect">
+            <%- include('partials/csrf') %>
+            <button type="submit">Request connection</button>
+          </form>
+        <% } %>
+      <% } %>
+    </section>
+  <% } %>
+
   <h2>Cats</h2>
   <% if (cats.length === 0) { %>
     <p>No cats listed yet.</p>

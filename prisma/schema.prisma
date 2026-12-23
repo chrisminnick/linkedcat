@@ -11,20 +11,24 @@ datasource db {
 
 /// An owner account. displayName is also the profile's owner name (decision N2).
 model User {
-  id            Int      @id @default(autoincrement())
+  id               Int                 @id @default(autoincrement())
   /// Stored trimmed and lowercased, so uniqueness ignores case.
-  email         String   @unique
-  passwordHash  String
-  displayName   String
+  email            String              @unique
+  passwordHash     String
+  displayName      String
   /// "owner" or "admin" (see src/accounts/roles.ts).
-  role          String   @default("owner")
+  role             String              @default("owner")
   /// US state code (e.g. "TX") and city; both set or both null (decision D3).
-  state         String?
-  city          String?
+  state            String?
+  city             String?
   /// Stored photo file name under UPLOAD_DIR, e.g. "<32 hex>.jpg" (decision D3).
-  photoFilename String?
-  createdAt     DateTime @default(now())
-  cats          Cat[]
+  photoFilename    String?
+  createdAt        DateTime            @default(now())
+  cats             Cat[]
+  requestsSent     ConnectionRequest[] @relation("RequestsSent")
+  requestsReceived ConnectionRequest[] @relation("RequestsReceived")
+  connectionsAsA   Connection[]        @relation("ConnectionA")
+  connectionsAsB   Connection[]        @relation("ConnectionB")
 }
 
 /// Server-side session data for express-session.
@@ -45,4 +49,31 @@ model Cat {
   createdAt DateTime @default(now())
 
   @@index([ownerId])
+}
+
+/// A pending connection request (R1). Rows exist only while pending: approving,
+/// denying or cancelling removes the row, so a denied requester is simply
+/// "not connected" and may ask again (D11).
+model ConnectionRequest {
+  id          Int      @id @default(autoincrement())
+  requesterId Int
+  requester   User     @relation("RequestsSent", fields: [requesterId], references: [id], onDelete: Cascade)
+  recipientId Int
+  recipient   User     @relation("RequestsReceived", fields: [recipientId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@unique([requesterId, recipientId])
+  @@index([recipientId])
+}
+
+/// A mutual connection, stored once per pair with userAId < userBId.
+model Connection {
+  userAId   Int
+  userA     User     @relation("ConnectionA", fields: [userAId], references: [id], onDelete: Cascade)
+  userBId   Int
+  userB     User     @relation("ConnectionB", fields: [userBId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userAId, userBId])
+  @@index([userBId])
 }
