@@ -99,7 +99,7 @@ them blocks T01 or T02.**
 | N6  | Does editing an update or listing re-run the spam check? | **Decided 2026-12-23:** yes for owners. Admin edits skip it. | T17 |
 | N7  | Can admins rename or delete categories, or only add them? | **Decided 2026-12-23:** admins can add, edit (rename) and delete categories and subcategories. | T20 |
 | N8  | Is there a deployment target, or does the app run locally only? | **Decided 2026-12-23:** local only for v1. Hosting is out of scope. | T26 |
-| N9  | When an admin deletes a category, what happens to its subcategories and its listings? | Deleting is refused while the category has subcategories or listings; the admin must move or delete those first. | T20 |
+| N9  | When an admin deletes a category, what happens to its subcategories and its listings? | **Decided 2026-12-23:** admins can delete only empty categories (no subcategories and no listings); deleting a non-empty one is refused with an explanation. | T20 |
 
 ---
 
