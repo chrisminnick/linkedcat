@@ -3,3 +3,8 @@ playwright-report/
 test-results/
 coverage/
 .env
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+src/generated/

@@ -1,0 +1,10 @@
+// LinkedCat data model. Each feature task adds its own models and migration.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
