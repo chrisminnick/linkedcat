@@ -151,8 +151,15 @@
     "checks": [
       "T08.1"
     ],
-    "status": "not started",
-    "evidence": []
+    "status": "complete",
+    "evidence": [
+      "T08.1 verified 2026-12-23 on a fresh `git clone` of commit f727dff; npm ci 0 vulnerabilities; db:setup applied 6 migrations",
+      "npm test: Test Files 11 passed (11), Tests 115 passed (115)",
+      "tests/integration/profile-view.test.ts: Tom viewing Mia's profile sees 'Mia', 'Santa Fe, New Mexico', cats Luna then Sol, her photo (alt 'Photo of Mia'), and not her email or an edit link; owner with no cats/location/photo shows 'No cats listed yet.' and 'Location not shared.' with no image; own profile has 'Edit your profile' and header has 'My profile'; ids 99999, abc, 1.5, -1 -> 404 'Owner not found'; signed-out -> sign-in redirect (N1); names HTML-escaped",
+      "Existing admin-promote and cat-remove routes switched to strict id parsing; their tests still pass",
+      "npm run e2e: 12 passed, incl. \"T08.1: an owner views another owner's profile; unknown ids are not found\"",
+      "Lint clean; typecheck 0 errors"
+    ]
   },
   {
     "task": "T09",
