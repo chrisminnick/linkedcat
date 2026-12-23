@@ -67,8 +67,17 @@
     "checks": [
       "A8"
     ],
-    "status": "not started",
-    "evidence": []
+    "status": "complete",
+    "evidence": [
+      "A8 verified 2026-12-23 on a fresh `git clone` of commit b6fdb2e; npm ci 0 vulnerabilities; db:setup applied init, add_user, add_session",
+      "npm test: Test Files 5 passed (5), Tests 41 passed (41)",
+      "tests/integration/sign-in.test.ts: correct credentials sign in (303 to /, 'Signed in as Tom'); email accepted in any case; wrong password and unknown email both 401 with identical page and 'Email or password is incorrect.'; failed sign-in stays signed out; sign-out ends session; sign-in and sign-out refused (403) without CSRF token; signed-out GET / and other paths redirect to /sign-in?next=...; only /register, /sign-in, /health reachable signed out (N1); next path honoured, off-site targets (https://, //, /\\) refused; session id changes on sign-in; session survives app restart (DB store); signed-in owners redirected away from /sign-in and /register; cookie HttpOnly + SameSite=Lax",
+      "tests/integration/registration.test.ts: sign-up without CSRF token refused (403), no account created",
+      "Mutation checks: disabling the sign-in guard -> 3 failures; skipping session regenerate -> 1 failure; disabling CSRF check -> 3 failures; restored code -> 41 passed",
+      "npm run e2e: 7 passed, incl. 'A8: a signed-out visitor is sent to sign-in, then returned after signing in', 'A8: wrong password and unknown email get the same generic error', 'A8: signing out ends the session', 'A8: the registration page links to sign-in'",
+      "NODE_ENV=production without SESSION_SECRET: server refuses to start ('SESSION_SECRET must be set in production.')",
+      "Lint clean; typecheck 0 errors"
+    ]
   },
   {
     "task": "T05",
