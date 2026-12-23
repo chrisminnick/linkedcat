@@ -7,8 +7,15 @@
     "checks": [
       "T01.1"
     ],
-    "status": "not started",
-    "evidence": []
+    "status": "complete",
+    "evidence": [
+      "T01.1 verified 2026-12-23 on a fresh `git clone` of commit 34efde2 (Node v24.17.0, npm 11.13.0)",
+      "npm ci: completed, found 0 vulnerabilities",
+      "npm run lint: ESLint reported no problems; Prettier: 'All matched files use Prettier code style!'",
+      "npm run typecheck: tsc --noEmit exited 0 with no errors",
+      "npm test: Test Files 1 passed (1), Tests 1 passed (1) \u2014 tests/unit/health.test.ts 'GET /health responds 200 with the running page'",
+      "npm run e2e: 1 passed \u2014 e2e/health.spec.ts 'health page loads in the browser' [chromium]"
+    ]
   },
   {
     "task": "T02",
