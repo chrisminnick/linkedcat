@@ -12,6 +12,7 @@ import { adminRoutes } from './routes/admin.js';
 import { directoryRoutes } from './routes/directory.js';
 import { connectionRoutes } from './routes/connections.js';
 import { homeRoutes } from './routes/home.js';
+import { listingRoutes } from './routes/listings.js';
 import { ownerRoutes } from './routes/owners.js';
 import { profileRoutes } from './routes/profile.js';
 import { registerRoutes } from './routes/register.js';
@@ -59,6 +60,7 @@ export function createApp({ prisma, uploadDir = defaultUploadDir() }: AppDepende
   app.use(ownerRoutes(prisma));
   app.use(directoryRoutes(prisma));
   app.use(connectionRoutes(prisma));
+  app.use(listingRoutes(prisma));
   app.use(adminRoutes(prisma));
 
   app.use((_req, res) => {

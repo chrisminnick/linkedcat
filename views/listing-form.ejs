@@ -1,0 +1,63 @@
+<%- include('partials/head', { title: heading }) %>
+<h1><%= heading %></h1>
+<% if (Object.keys(errors).length) { %><p role="alert">Please fix the problems below.</p><% } %>
+<form method="post" action="<%= action %>" novalidate>
+  <%- include('partials/csrf') %>
+  <p>
+    <label for="name">Name</label>
+    <input id="name" name="name" type="text" value="<%= values.name %>"
+      <% if (errors.name) { %>aria-invalid="true" aria-describedby="name-errors"<% } %>>
+    <%- include('partials/field-errors', { id: 'name', messages: errors.name }) %>
+  </p>
+  <p>
+    <label for="categoryId">Category</label>
+    <select id="categoryId" name="categoryId"
+      <% if (errors.categoryId) { %>aria-invalid="true" aria-describedby="categoryId-errors"<% } %>>
+      <option value="">Choose a category</option>
+      <% tree.forEach(function (top) { %>
+        <optgroup label="<%= top.name %>">
+          <option value="<%= top.id %>"<%= String(top.id) === values.categoryId ? ' selected' : '' %>><%= top.name %> (general)</option>
+          <% top.children.forEach(function (sub) { %>
+            <option value="<%= sub.id %>"<%= String(sub.id) === values.categoryId ? ' selected' : '' %>><%= sub.name %></option>
+          <% }) %>
+        </optgroup>
+      <% }) %>
+    </select>
+    <%- include('partials/field-errors', { id: 'categoryId', messages: errors.categoryId }) %>
+  </p>
+  <p>
+    <label for="description">Description</label>
+    <textarea id="description" name="description" rows="6" maxlength="4000"
+      <% if (errors.description) { %>aria-invalid="true" aria-describedby="description-errors"<% } %>><%= values.description %></textarea>
+    <small>Up to 2,000 characters.</small>
+    <%- include('partials/field-errors', { id: 'description', messages: errors.description }) %>
+  </p>
+  <fieldset>
+    <legend>Location (optional)</legend>
+    <p>
+      <label for="state">State</label>
+      <select id="state" name="state"
+        <% if (errors.state) { %>aria-invalid="true" aria-describedby="state-errors"<% } %>>
+        <option value="">No location</option>
+        <% states.forEach(function (s) { %>
+          <option value="<%= s.code %>"<%= s.code === values.state ? ' selected' : '' %>><%= s.name %></option>
+        <% }) %>
+      </select>
+      <%- include('partials/field-errors', { id: 'state', messages: errors.state }) %>
+    </p>
+    <p>
+      <label for="city">City</label>
+      <input id="city" name="city" type="text" value="<%= values.city %>"
+        <% if (errors.city) { %>aria-invalid="true" aria-describedby="city-errors"<% } %>>
+      <%- include('partials/field-errors', { id: 'city', messages: errors.city }) %>
+    </p>
+  </fieldset>
+  <p>
+    <label for="url">Web address (optional)</label>
+    <input id="url" name="url" type="url" value="<%= values.url %>" placeholder="https://"
+      <% if (errors.url) { %>aria-invalid="true" aria-describedby="url-errors"<% } %>>
+    <%- include('partials/field-errors', { id: 'url', messages: errors.url }) %>
+  </p>
+  <button type="submit"><%= submitLabel %></button>
+</form>
+<%- include('partials/foot') %>

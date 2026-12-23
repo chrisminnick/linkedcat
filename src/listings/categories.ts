@@ -143,7 +143,7 @@ export async function renameCategory(
 export async function deleteCategory(prisma: PrismaClient, id: number): Promise<CategoryChange> {
   const category = await prisma.category.findUnique({
     where: { id },
-    include: { _count: { select: { children: true } } },
+    include: { _count: { select: { children: true, listings: true } } },
   });
   if (!category) return { ok: false, reason: 'not-found' };
   if (category._count.children > 0) {
@@ -151,6 +151,13 @@ export async function deleteCategory(prisma: PrismaClient, id: number): Promise<
       ok: false,
       reason: 'invalid',
       error: `“${category.name}” still has subcategories. Delete or move them before deleting it.`,
+    };
+  }
+  if (category._count.listings > 0) {
+    return {
+      ok: false,
+      reason: 'invalid',
+      error: `“${category.name}” still has listings. Move or delete them before deleting it.`,
     };
   }
   await prisma.category.delete({ where: { id } });

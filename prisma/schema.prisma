@@ -30,6 +30,7 @@ model User {
   connectionsAsA   Connection[]        @relation("ConnectionA")
   connectionsAsB   Connection[]        @relation("ConnectionB")
   updates          Update[]
+  listings         Listing[]
 }
 
 /// Server-side session data for express-session.
@@ -104,7 +105,31 @@ model Category {
   parentId  Int?
   parent    Category?  @relation("Subcategories", fields: [parentId], references: [id], onDelete: Restrict)
   children  Category[] @relation("Subcategories")
+  listings  Listing[]
   createdAt DateTime   @default(now())
 
   @@unique([parentId, name])
+}
+
+/// A product, service or question listing (R3, D5). Status is "published" or
+/// "pending" (held as likely spam, D7). Categories with listings cannot be
+/// deleted (N9), enforced by onDelete: Restrict.
+model Listing {
+  id          Int      @id @default(autoincrement())
+  ownerId     Int
+  owner       User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  categoryId  Int
+  category    Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  name        String
+  description String
+  state       String?
+  city        String?
+  url         String?
+  status      String   @default("published")
+  spamReasons String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([categoryId, status])
+  @@index([ownerId, createdAt])
 }
