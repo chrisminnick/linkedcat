@@ -60,4 +60,10 @@
   </p>
   <button type="submit"><%= submitLabel %></button>
 </form>
+<% if (deleteAction) { %>
+  <form method="post" action="<%= deleteAction %>">
+    <%- include('partials/csrf') %>
+    <button type="submit">Delete listing</button>
+  </form>
+<% } %>
 <%- include('partials/foot') %>
