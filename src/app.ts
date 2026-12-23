@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import express, { type Express } from 'express';
+import express, { type ErrorRequestHandler, type Express } from 'express';
 import helmet from 'helmet';
 import type { PrismaClient } from './generated/prisma/client.js';
 import { uploadDir as defaultUploadDir } from './config.js';
@@ -36,7 +36,7 @@ export function createApp({ prisma, uploadDir = defaultUploadDir() }: AppDepende
     res.type('html').send('<!doctype html><title>LinkedCat</title><h1>LinkedCat is running</h1>');
   });
 
-  app.use(express.urlencoded({ extended: false, limit: '20kb' }));
+  app.use(express.urlencoded({ extended: false, limit: '64kb' }));
   app.use(sessionMiddleware(prisma));
   // The photo form is multipart; parse it first so the CSRF check can read its token.
   app.post('/profile/photo', parsePhotoUpload);
@@ -54,7 +54,7 @@ export function createApp({ prisma, uploadDir = defaultUploadDir() }: AppDepende
 
   // Everything below requires a signed-in owner.
   app.use(requireSignIn);
-  app.use(homeRoutes());
+  app.use(homeRoutes(prisma));
   app.use(profileRoutes(prisma, uploadDir));
   app.use(ownerRoutes(prisma));
   app.use(directoryRoutes(prisma));
@@ -67,6 +67,24 @@ export function createApp({ prisma, uploadDir = defaultUploadDir() }: AppDepende
       message: 'We could not find that page.',
     });
   });
+
+  const errorHandler: ErrorRequestHandler = (err: unknown, _req, res, next) => {
+    if (res.headersSent) return next(err);
+    const status = (err as { status?: number }).status;
+    if (status === 413) {
+      res.status(413).render('error', {
+        title: 'Too large',
+        message: 'That was too much to send at once. Shorten it and try again.',
+      });
+      return;
+    }
+    console.error(err);
+    res.status(500).render('error', {
+      title: 'Something went wrong',
+      message: 'Please try again. If it keeps happening, let an admin know.',
+    });
+  };
+  app.use(errorHandler);
 
   return app;
 }

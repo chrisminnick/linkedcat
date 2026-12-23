@@ -1,0 +1,8 @@
+<article class="update">
+  <header>
+    <a href="/owners/<%= update.author.id %>"><%= update.author.displayName %></a>
+    <time datetime="<%= update.createdAt.toISOString() %>"><%= update.createdAt.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }) %> UTC</time>
+    <% if (update.status === 'pending') { %><strong class="pending">Pending review</strong><% } %>
+  </header>
+  <p class="update-text" style="white-space: pre-wrap"><%= update.text %></p>
+</article>

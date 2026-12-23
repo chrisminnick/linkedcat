@@ -1,4 +1,25 @@
 <%- include('partials/head', { title: 'Home' }) %>
 <h1>LinkedCat</h1>
 <p>Signed in as <%= currentUser.displayName %></p>
+
+<form method="post" action="/updates" class="compose" novalidate>
+  <%- include('partials/csrf') %>
+  <p>
+    <label for="text">Share an update about your cat</label>
+    <textarea id="text" name="text" rows="4" maxlength="4000"
+      <% if (error) { %>aria-invalid="true" aria-describedby="text-errors"<% } %>><%= draft %></textarea>
+    <small>Up to 2,000 characters.</small>
+    <%- include('partials/field-errors', { id: 'text', messages: error ? [error] : [] }) %>
+  </p>
+  <button type="submit">Post update</button>
+</form>
+
+<h2>Your feed</h2>
+<% if (updates.length === 0) { %>
+  <p>You have not posted any updates yet.</p>
+<% } else { %>
+  <% updates.forEach(function (update) { %>
+    <%- include('partials/update', { update: update }) %>
+  <% }) %>
+<% } %>
 <%- include('partials/foot') %>
