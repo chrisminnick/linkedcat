@@ -21,7 +21,8 @@
     "db:migrate:new": "prisma migrate dev --create-only",
     "db:seed": "prisma db seed",
     "db:setup": "npm run db:migrate && npm run db:seed",
-    "e2e:server": "node -e \"require('fs').rmSync('e2e.db',{force:true})\" && prisma migrate deploy && tsx src/server.ts"
+    "e2e:server": "node -e \"require('fs').rmSync('e2e.db',{force:true})\" && prisma migrate deploy && tsx src/server.ts",
+    "admin:create": "tsx scripts/admin-create.ts"
   },
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "7.10.1",

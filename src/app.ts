@@ -6,6 +6,7 @@ import type { PrismaClient } from './generated/prisma/client.js';
 import { csrfProtection } from './auth/csrf.js';
 import { loadCurrentUser, requireSignIn } from './auth/guard.js';
 import { sessionMiddleware } from './auth/session.js';
+import { adminRoutes } from './routes/admin.js';
 import { homeRoutes } from './routes/home.js';
 import { registerRoutes } from './routes/register.js';
 import { signInRoutes } from './routes/sign-in.js';
@@ -39,6 +40,7 @@ export function createApp({ prisma }: AppDependencies): Express {
   // Everything below requires a signed-in owner.
   app.use(requireSignIn);
   app.use(homeRoutes());
+  app.use(adminRoutes(prisma));
 
   app.use((_req, res) => {
     res.status(404).render('error', {

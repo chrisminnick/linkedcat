@@ -46,6 +46,18 @@ except sign-up (`/register`) and sign-in (`/sign-in`) requires signing in.
 Set `SESSION_SECRET` when `NODE_ENV=production`; the app refuses to start
 without it. Sessions are stored in the database and last 7 days.
 
+## Admins
+
+Create the first admin from the command line. The password follows the
+sign-up rules; pass it in `ADMIN_PASSWORD` to keep it out of shell history.
+
+```sh
+ADMIN_PASSWORD='...' npm run admin:create -- --email you@example.com --name "Your Name"
+```
+
+If the email already has an account, it is promoted to admin and its password
+is left unchanged. Admins promote other owners at `/admin/owners`.
+
 ## Quality gates
 
 ```sh

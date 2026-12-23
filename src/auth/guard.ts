@@ -1,4 +1,5 @@
 import type { RequestHandler } from 'express';
+import { isAdmin } from '../accounts/roles.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 
 /** Puts the signed-in owner (or null) on res.locals.currentUser. */
@@ -33,3 +34,9 @@ export function safeNextPath(value: unknown): string {
   }
   return value;
 }
+
+/** Admin-only routes (decision D8). Assumes requireSignIn ran first. */
+export const requireAdmin: RequestHandler = (_req, res, next) => {
+  if (isAdmin(res.locals.currentUser as { role: string } | null)) return next();
+  res.status(403).render('error', { title: 'Forbidden', message: 'Only admins can do that.' });
+};

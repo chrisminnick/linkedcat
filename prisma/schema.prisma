@@ -16,6 +16,8 @@ model User {
   email        String   @unique
   passwordHash String
   displayName  String
+  /// "owner" or "admin" (see src/accounts/roles.ts).
+  role         String   @default("owner")
   createdAt    DateTime @default(now())
 }
 

@@ -1,0 +1,30 @@
+<%- include('partials/head', { title: 'Owners · Admin' }) %>
+<h1>Owners</h1>
+<% if (notice) { %>
+  <p role="status"><%= notice %></p>
+<% } %>
+<table>
+  <thead><tr><th>Display name</th><th>Email</th><th>Role</th><th></th></tr></thead>
+  <tbody>
+    <% owners.forEach(function (owner) { %>
+      <tr>
+        <td><%= owner.displayName %></td>
+        <td><%= owner.email %></td>
+        <td><%= owner.role === 'admin' ? 'Admin' : 'Owner' %></td>
+        <td>
+          <% if (owner.role !== 'admin') { %>
+            <form method="post" action="/admin/owners/<%= owner.id %>/promote">
+              <%- include('partials/csrf') %>
+              <button type="submit" aria-label="Make <%= owner.displayName %> an admin">Make admin</button>
+            </form>
+          <% } %>
+        </td>
+      </tr>
+    <% }) %>
+  </tbody>
+</table>
+<nav aria-label="Pages">
+  <% if (page > 1) { %><a href="/admin/owners?page=<%= page - 1 %>">Previous</a><% } %>
+  <% if (hasNext) { %><a href="/admin/owners?page=<%= page + 1 %>">Next</a><% } %>
+</nav>
+<%- include('partials/foot') %>
