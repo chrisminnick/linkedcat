@@ -262,8 +262,18 @@
       "A1",
       "A16"
     ],
-    "status": "not started",
-    "evidence": []
+    "status": "complete",
+    "evidence": [
+      "Scope note: covers the A1 disconnect step; the full A1 run with sign-out and back in is T14",
+      "Verified 2026-12-23 on a fresh `git clone` of commit c481bff; npm ci 0 vulnerabilities; db:setup applied 7 migrations",
+      "npm test: Test Files 17 passed (17), Tests 183 passed (183)",
+      "tests/integration/cancel-disconnect.test.ts (A16 cancel): requester sees Cancel request; cancelling removes the request (0 requests, 0 connections), flash 'You cancelled your connection request to Mia.', recipient no longer sees it; recipient and unrelated owner get 404, request kept (D13); cancelling an answered or unknown request -> 404",
+      "A1 disconnect step: requester and recipient each disconnect -> 0 connections, areConnected false, flash 'You are no longer connected with \u2026', both profiles show Request connection again; disconnecting when not connected -> 400 'You are not connected with Mia.'; unknown owner -> 404; no CSRF -> 403; an unrelated owner cannot remove another pair's connection",
+      "A16 re-request (D11): requesting again succeeds after a cancel, after a denial (no 'denied' wording shown), and after a disconnect from either side",
+      "Mutation check: dropping the requester-only condition from cancel -> 1 failure; restored -> all pass",
+      "npm run e2e: 20 passed, incl. 'A16: a requester cancels a pending request and can ask again' and 'A1 (disconnect step): either owner disconnects; neither remains connected; they can ask again'",
+      "Lint clean; typecheck 0 errors"
+    ]
   },
   {
     "task": "T14",
