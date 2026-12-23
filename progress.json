@@ -192,8 +192,15 @@
     "checks": [
       "A13"
     ],
-    "status": "not started",
-    "evidence": []
+    "status": "complete",
+    "evidence": [
+      "A13 verified 2026-12-23 on a fresh `git clone` of commit 6848b27; npm ci 0 vulnerabilities; db:setup applied 6 migrations",
+      "npm test: Test Files 14 passed (14), Tests 145 passed (145)",
+      "tests/integration/directory.test.ts: /directory lists only states with owners, by name (New Mexico, Texas), with '3 owners' / '1 owner'; /directory/TX lists Austin (2 owners, 'Austin' and 'austin' grouped) and El Paso; /directory/TX/Austin lists Alice and Ben linked to profiles with cats; state and city in the URL match regardless of case; owner with no location absent from all directory pages (N3); empty state (VT) and city (Waco) show explanations with back links (D13); unknown codes ZZ and 'Texas' -> 404 'State not found'; 23 owners page 20 + 3 with Next link; city names escaped; sign-in required (N1); header link 'Directory'",
+      "Search tests (A12) still pass after moving result markup into the shared partial",
+      "npm run e2e: 14 passed, incl. 'A13: an owner browses the directory by state, then city, to a profile'",
+      "Lint clean; typecheck 0 errors"
+    ]
   },
   {
     "task": "T11",
