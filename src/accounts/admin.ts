@@ -9,7 +9,8 @@ import {
 } from './validation.js';
 
 export type CreateAdminResult =
-  { ok: true; outcome: 'created' | 'promoted'; user: User } | { ok: false; errors: FieldErrors };
+  | { ok: true; outcome: 'created' | 'promoted' | 'already-admin'; user: User }
+  | { ok: false; errors: FieldErrors };
 
 /**
  * Decision D8: makes the first admin from the command line. Creates a new admin
@@ -20,6 +21,7 @@ export async function createAdmin(
   input: RegistrationInput,
 ): Promise<CreateAdminResult> {
   const existing = await prisma.user.findUnique({ where: { email: normalizeEmail(input.email) } });
+  if (existing?.role === ROLE_ADMIN) return { ok: true, outcome: 'already-admin', user: existing };
   if (existing) {
     const user = await prisma.user.update({
       where: { id: existing.id },

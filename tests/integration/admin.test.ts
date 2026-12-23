@@ -71,6 +71,13 @@ describe('A9: admin bootstrap', () => {
     expect(after.passwordHash).toBe(before.passwordHash);
   });
 
+  it('createAdmin reports an account that is already an admin', async () => {
+    await createAdmin(prisma, ADA);
+    const result = await createAdmin(prisma, ADA);
+    expect(result).toMatchObject({ ok: true, outcome: 'already-admin' });
+    expect(await prisma.user.count()).toBe(1);
+  });
+
   it('the admin:create command creates an admin that can sign in', async () => {
     const out = execFileSync(
       'npx',

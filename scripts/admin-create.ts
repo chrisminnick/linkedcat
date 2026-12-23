@@ -33,6 +33,8 @@ try {
     process.exitCode = 1;
   } else if (result.outcome === 'created') {
     console.log(`Created admin ${result.user.email}.`);
+  } else if (result.outcome === 'already-admin') {
+    console.log(`${result.user.email} is already an admin; nothing changed.`);
   } else {
     console.log(`Promoted existing account ${result.user.email} to admin.`);
   }
