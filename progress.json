@@ -26,8 +26,16 @@
     "checks": [
       "T02.1"
     ],
-    "status": "not started",
-    "evidence": []
+    "status": "complete",
+    "evidence": [
+      "T02.1 verified 2026-12-23 on a fresh `git clone` of commit d8edd7a (Node v24.17.0)",
+      "npm ci: generated Prisma Client 7.10.1 via postinstall; found 0 vulnerabilities",
+      "npm run db:migrate on a folder with no .db file: 'Applying migration `20261223210805_init`' / 'All migrations have been successfully applied.'",
+      "npm run db:seed: 'Seed complete: nothing to seed yet.' (ran twice, both succeeded)",
+      "npm test: Test Files 2 passed (2), Tests 4 passed (4); tests/integration/reset-db.test.ts: 'first test writes a row, then reset empties the table', 'second test starts from an empty table', 'keeps the migration history'",
+      "Reset-test sensitivity: with the helper's DELETE disabled, 2 tests failed (AssertionError: expected 1 to be +0); restored helper passes",
+      "Other gates on the same clone: lint clean, typecheck 0 errors, npm run e2e 1 passed"
+    ]
   },
   {
     "task": "T03",
