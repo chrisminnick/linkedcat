@@ -1,0 +1,28 @@
+<%- include('partials/head', { title: 'Create your account' }) %>
+<h1>Create your account</h1>
+<% if (Object.keys(errors).length) { %>
+  <p role="alert">Please fix the problems below.</p>
+<% } %>
+<form method="post" action="/register" novalidate>
+  <p>
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" autocomplete="email" value="<%= values.email %>"
+      <% if (errors.email) { %>aria-invalid="true" aria-describedby="email-errors"<% } %>>
+    <%- include('partials/field-errors', { id: 'email', messages: errors.email }) %>
+  </p>
+  <p>
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="new-password"
+      <% if (errors.password) { %>aria-invalid="true" aria-describedby="password-errors"<% } %>>
+    <small>At least 8 characters, including a number and an uppercase letter.</small>
+    <%- include('partials/field-errors', { id: 'password', messages: errors.password }) %>
+  </p>
+  <p>
+    <label for="displayName">Display name</label>
+    <input id="displayName" name="displayName" type="text" autocomplete="name" value="<%= values.displayName %>"
+      <% if (errors.displayName) { %>aria-invalid="true" aria-describedby="displayName-errors"<% } %>>
+    <%- include('partials/field-errors', { id: 'displayName', messages: errors.displayName }) %>
+  </p>
+  <button type="submit">Create account</button>
+</form>
+<%- include('partials/foot') %>

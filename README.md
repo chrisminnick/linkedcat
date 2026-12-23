@@ -48,5 +48,5 @@ npm run dev      # restart on file changes
 npm run lint       # ESLint + Prettier check
 npm run typecheck  # TypeScript, no emit
 npm test           # unit and integration tests (Vitest)
-npm run e2e        # browser tests (Playwright, starts the app on port 3100)
+npm run e2e        # browser tests (Playwright; starts the app on port 3100 with a fresh e2e.db)
 ```

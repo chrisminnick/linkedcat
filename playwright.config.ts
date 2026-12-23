@@ -14,9 +14,9 @@ export default defineConfig({
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: 'npm start',
+    command: 'npm run e2e:server',
     url: `http://localhost:${port}/health`,
-    env: { PORT: String(port) },
+    env: { PORT: String(port), DATABASE_URL: 'file:./e2e.db' },
     reuseExistingServer: false,
     timeout: 30_000,
   },

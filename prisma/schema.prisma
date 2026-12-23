@@ -8,3 +8,13 @@ generator client {
 datasource db {
   provider = "sqlite"
 }
+
+/// An owner account. displayName is also the profile's owner name (decision N2).
+model User {
+  id           Int      @id @default(autoincrement())
+  /// Stored trimmed and lowercased, so uniqueness ignores case.
+  email        String   @unique
+  passwordHash String
+  displayName  String
+  createdAt    DateTime @default(now())
+}
