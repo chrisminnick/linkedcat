@@ -284,8 +284,16 @@
       "A1",
       "A6"
     ],
-    "status": "not started",
-    "evidence": []
+    "status": "complete",
+    "evidence": [
+      "A1 and A6 verified end to end 2026-12-23 on a fresh `git clone` of commit c18e15f; npm ci 0 vulnerabilities; db:setup applied 7 migrations",
+      "npm test: Test Files 18 passed (18), Tests 188 passed (188)",
+      "tests/integration/connections-page.test.ts: /connections lists Mia with profile link and Disconnect, header link 'Connections', empty state 'You have no connections yet.'; requests page lists sent requests with Cancel, empty state text; another owner's connections are not shown",
+      "A1 (integration, end to end): request -> areConnected false and both connection lists empty; request persists for both after sign-out and sign-in; recipient approves; after both sign out and in, each lists the other and profile says 'You are connected with Mia.'; Tom disconnects; after Mia signs in again both lists are empty, areConnected false",
+      "A6 (integration, end to end): request denied -> not connected; after both sign out and in, neither lists a connection, both profiles show Request connection and no 'connected' text, Mia has no waiting requests, 0 Connection rows",
+      "npm run e2e: 22 passed, incl. 'A1: request (no connection while pending), approve, both see it after signing out and in, then disconnect' and 'A6: a denied request leaves neither owner connected, including after signing out and in' [chromium]",
+      "Lint clean; typecheck 0 errors"
+    ]
   },
   {
     "task": "T15",
