@@ -1,6 +1,10 @@
+import path from 'node:path';
 import { Router, type Response } from 'express';
 import type { PrismaClient, User } from '../generated/prisma/client.js';
 import { addCat, catsOf, removeCat, updateProfile } from '../profiles/profile.js';
+import { CONTENT_TYPES, type ImageType } from '../profiles/image-type.js';
+import { PHOTO_ERRORS, PHOTO_FILENAME, savePhoto } from '../profiles/photo.js';
+import type { UploadProblem } from '../profiles/photo-upload.js';
 import { US_STATES } from '../profiles/us-states.js';
 import type { ProfileErrors, ProfileInput } from '../profiles/validation.js';
 
@@ -11,7 +15,7 @@ function field(body: unknown, name: string): string {
 
 const currentUser = (res: Response) => res.locals.currentUser as User;
 
-export function profileRoutes(prisma: PrismaClient): Router {
+export function profileRoutes(prisma: PrismaClient, uploadDir: string): Router {
   const router = Router();
 
   async function renderEdit(
@@ -22,6 +26,7 @@ export function profileRoutes(prisma: PrismaClient): Router {
       errors?: ProfileErrors;
       catError?: string;
       catName?: string;
+      photoError?: string;
       notice?: string;
     } = {},
   ) {
@@ -37,6 +42,8 @@ export function profileRoutes(prisma: PrismaClient): Router {
       cats: await catsOf(prisma, user.id),
       catError: opts.catError ?? null,
       catName: opts.catName ?? '',
+      photoError: opts.photoError ?? null,
+      photoFilename: user.photoFilename,
       notice: opts.notice ?? null,
     });
   }
@@ -47,7 +54,9 @@ export function profileRoutes(prisma: PrismaClient): Router {
         ? 'Your profile has been saved.'
         : req.query.cats === '1'
           ? 'Your cats have been updated.'
-          : undefined;
+          : req.query.photo === '1'
+            ? 'Your photo has been updated.'
+            : undefined;
     await renderEdit(res, 200, { notice });
   });
 
@@ -80,6 +89,41 @@ export function profileRoutes(prisma: PrismaClient): Router {
       return;
     }
     res.redirect(303, '/profile/edit?cats=1');
+  });
+
+  router.post('/profile/photo', async (req, res) => {
+    const problem = res.locals.uploadProblem as UploadProblem | undefined;
+    let error: string | undefined;
+    if (problem === 'tooLarge') error = PHOTO_ERRORS.tooLarge;
+    else if (problem) error = PHOTO_ERRORS.wrongType;
+    else if (!req.file) error = PHOTO_ERRORS.missing;
+    else {
+      const result = await savePhoto(prisma, uploadDir, currentUser(res).id, req.file.buffer);
+      if (!result.ok) error = result.error;
+    }
+    if (error) return renderEdit(res, 400, { photoError: error });
+    res.redirect(303, '/profile/edit?photo=1');
+  });
+
+  router.get('/photos/:name', (req, res) => {
+    const match = PHOTO_FILENAME.exec(req.params.name);
+    const notFound = () =>
+      res.status(404).render('error', { title: 'Photo not found', message: 'No such photo.' });
+    if (!match) return notFound();
+    res.sendFile(
+      req.params.name,
+      {
+        root: path.resolve(uploadDir),
+        dotfiles: 'deny',
+        headers: {
+          'Content-Type': CONTENT_TYPES[match[1] as ImageType],
+          'Cache-Control': 'private, max-age=86400',
+        },
+      },
+      (err) => {
+        if (err && !res.headersSent) notFound();
+      },
+    );
   });
 
   return router;

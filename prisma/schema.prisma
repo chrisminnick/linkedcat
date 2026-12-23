@@ -11,18 +11,20 @@ datasource db {
 
 /// An owner account. displayName is also the profile's owner name (decision N2).
 model User {
-  id           Int      @id @default(autoincrement())
+  id            Int      @id @default(autoincrement())
   /// Stored trimmed and lowercased, so uniqueness ignores case.
-  email        String   @unique
-  passwordHash String
-  displayName  String
+  email         String   @unique
+  passwordHash  String
+  displayName   String
   /// "owner" or "admin" (see src/accounts/roles.ts).
-  role         String   @default("owner")
+  role          String   @default("owner")
   /// US state code (e.g. "TX") and city; both set or both null (decision D3).
-  state        String?
-  city         String?
-  createdAt    DateTime @default(now())
-  cats         Cat[]
+  state         String?
+  city          String?
+  /// Stored photo file name under UPLOAD_DIR, e.g. "<32 hex>.jpg" (decision D3).
+  photoFilename String?
+  createdAt     DateTime @default(now())
+  cats          Cat[]
 }
 
 /// Server-side session data for express-session.

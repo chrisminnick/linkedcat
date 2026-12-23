@@ -43,6 +43,9 @@ npm run dev      # restart on file changes
 `GET /health` returns a page confirming the app is running. Every other page
 except sign-up (`/register`) and sign-in (`/sign-in`) requires signing in.
 
+Profile photos are stored in `UPLOAD_DIR` (default `./uploads`, not committed)
+and served only to signed-in owners.
+
 Set `SESSION_SECRET` when `NODE_ENV=production`; the app refuses to start
 without it. Sessions are stored in the database and last 7 days.
 

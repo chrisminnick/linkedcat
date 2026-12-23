@@ -37,6 +37,24 @@
   <button type="submit">Save profile</button>
 </form>
 
+<h2>Your photo</h2>
+<% if (photoFilename) { %>
+  <p><img src="/photos/<%= photoFilename %>" alt="Your profile photo" width="160"></p>
+<% } else { %>
+  <p>You have not added a photo yet.</p>
+<% } %>
+<form method="post" action="/profile/photo" enctype="multipart/form-data" novalidate>
+  <%- include('partials/csrf') %>
+  <p>
+    <label for="photo">Photo</label>
+    <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp"
+      <% if (photoError) { %>aria-invalid="true" aria-describedby="photo-errors"<% } %>>
+    <small>JPEG, PNG or WebP, up to 5 MB.</small>
+    <%- include('partials/field-errors', { id: 'photo', messages: photoError ? [photoError] : [] }) %>
+  </p>
+  <button type="submit">Upload photo</button>
+</form>
+
 <h2>Your cats</h2>
 <% if (cats.length === 0) { %>
   <p>You have not added any cats yet.</p>

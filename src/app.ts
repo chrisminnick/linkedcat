@@ -3,7 +3,9 @@ import { fileURLToPath } from 'node:url';
 import express, { type Express } from 'express';
 import helmet from 'helmet';
 import type { PrismaClient } from './generated/prisma/client.js';
+import { uploadDir as defaultUploadDir } from './config.js';
 import { csrfProtection } from './auth/csrf.js';
+import { parsePhotoUpload } from './profiles/photo-upload.js';
 import { loadCurrentUser, requireSignIn } from './auth/guard.js';
 import { sessionMiddleware } from './auth/session.js';
 import { adminRoutes } from './routes/admin.js';
@@ -14,11 +16,13 @@ import { signInRoutes } from './routes/sign-in.js';
 
 export interface AppDependencies {
   prisma: PrismaClient;
+  /** Folder for uploaded photos; defaults to UPLOAD_DIR or ./uploads. */
+  uploadDir?: string;
 }
 
 const viewsDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'views');
 
-export function createApp({ prisma }: AppDependencies): Express {
+export function createApp({ prisma, uploadDir = defaultUploadDir() }: AppDependencies): Express {
   const app = express();
   app.set('view engine', 'ejs');
   app.set('views', viewsDir);
@@ -31,6 +35,8 @@ export function createApp({ prisma }: AppDependencies): Express {
 
   app.use(express.urlencoded({ extended: false, limit: '20kb' }));
   app.use(sessionMiddleware(prisma));
+  // The photo form is multipart; parse it first so the CSRF check can read its token.
+  app.post('/profile/photo', parsePhotoUpload);
   app.use(csrfProtection);
   app.use(loadCurrentUser(prisma));
 
@@ -41,7 +47,7 @@ export function createApp({ prisma }: AppDependencies): Express {
   // Everything below requires a signed-in owner.
   app.use(requireSignIn);
   app.use(homeRoutes());
-  app.use(profileRoutes(prisma));
+  app.use(profileRoutes(prisma, uploadDir));
   app.use(adminRoutes(prisma));
 
   app.use((_req, res) => {

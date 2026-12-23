@@ -16,7 +16,7 @@ export default defineConfig({
   webServer: {
     command: 'npm run e2e:server',
     url: `http://localhost:${port}/health`,
-    env: { PORT: String(port), DATABASE_URL: 'file:./e2e.db' },
+    env: { PORT: String(port), DATABASE_URL: 'file:./e2e.db', UPLOAD_DIR: 'e2e-uploads' },
     reuseExistingServer: false,
     timeout: 30_000,
   },
