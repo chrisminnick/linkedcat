@@ -28,9 +28,18 @@ export function validateUpdateText(
 }
 
 /** The author's updates from the last day, for the spam checker's duplicate and rate rules. */
-export function recentUpdatesBy(prisma: PrismaClient, authorId: number, now: Date) {
+export function recentUpdatesBy(
+  prisma: PrismaClient,
+  authorId: number,
+  now: Date,
+  excludeId?: number,
+) {
   return prisma.update.findMany({
-    where: { authorId, createdAt: { gte: new Date(now.getTime() - 24 * 60 * 60_000) } },
+    where: {
+      authorId,
+      createdAt: { gte: new Date(now.getTime() - 24 * 60 * 60_000) },
+      ...(excludeId ? { id: { not: excludeId } } : {}),
+    },
     select: { text: true, createdAt: true },
   });
 }
@@ -79,4 +88,58 @@ export function ownUpdates(prisma: PrismaClient, authorId: number, take = 20) {
       author: { select: { id: true, displayName: true } },
     },
   });
+}
+
+export type ChangeResult<T> =
+  | ({ ok: true } & T)
+  | { ok: false; reason: 'not-found' | 'forbidden' }
+  | { ok: false; reason: 'invalid'; error: string };
+
+/**
+ * Edits an owner's own update (D1). The text gets the same validation and,
+ * for owners, the same spam check as a new update (N6); the update itself is
+ * left out of the duplicate rule. Its status follows the new text.
+ */
+export async function editUpdate(
+  prisma: PrismaClient,
+  updateId: number,
+  authorId: number,
+  raw: string,
+  options: SpamOptions = {},
+): Promise<ChangeResult<{ status: string }>> {
+  const existing = await prisma.update.findUnique({ where: { id: updateId } });
+  if (!existing) return { ok: false, reason: 'not-found' };
+  if (existing.authorId !== authorId) return { ok: false, reason: 'forbidden' };
+  const valid = validateUpdateText(raw);
+  if (!valid.ok) return { ok: false, reason: 'invalid', error: valid.error };
+
+  const now = (options.now ?? (() => new Date()))();
+  const others = await recentUpdatesBy(prisma, authorId, now, updateId);
+  const spam = checkSpam(valid.text, others, { ...options, now: () => now });
+  const status = spam.likelySpam ? STATUS_PENDING : STATUS_PUBLISHED;
+  await prisma.update.update({
+    where: { id: updateId },
+    data: {
+      text: valid.text,
+      status,
+      spamReasons: spam.likelySpam ? JSON.stringify(spam.reasons) : null,
+    },
+  });
+  return { ok: true, status };
+}
+
+export async function deleteUpdate(
+  prisma: PrismaClient,
+  updateId: number,
+  authorId: number,
+): Promise<ChangeResult<object>> {
+  const existing = await prisma.update.findUnique({ where: { id: updateId } });
+  if (!existing) return { ok: false, reason: 'not-found' };
+  if (existing.authorId !== authorId) return { ok: false, reason: 'forbidden' };
+  await prisma.update.delete({ where: { id: updateId } });
+  return { ok: true };
+}
+
+export function findUpdate(prisma: PrismaClient, updateId: number) {
+  return prisma.update.findUnique({ where: { id: updateId } });
 }

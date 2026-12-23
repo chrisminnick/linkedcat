@@ -1,6 +1,14 @@
 import { Router, type Response } from 'express';
 import type { PrismaClient, User } from '../generated/prisma/client.js';
-import { ownUpdates, publishUpdate, STATUS_PENDING } from '../updates/updates.js';
+import {
+  deleteUpdate,
+  editUpdate,
+  findUpdate,
+  ownUpdates,
+  publishUpdate,
+  STATUS_PENDING,
+} from '../updates/updates.js';
+import { parseId } from './params.js';
 
 /** The signed-in home page: compose box and feed. */
 export function homeRoutes(prisma: PrismaClient): Router {
@@ -29,6 +37,52 @@ export function homeRoutes(prisma: PrismaClient): Router {
       result.status === STATUS_PENDING
         ? 'Your update is waiting for review before others can see it.'
         : 'Your update has been posted.';
+    res.redirect(303, '/');
+  });
+
+  const notFound = (res: Response) =>
+    res.status(404).render('error', { title: 'Update not found', message: 'No such update.' });
+  const forbidden = (res: Response) =>
+    res.status(403).render('error', {
+      title: 'Forbidden',
+      message: 'You can only change your own updates.',
+    });
+
+  router.get('/updates/:id/edit', async (req, res) => {
+    const id = parseId(req.params.id);
+    const update = id ? await findUpdate(prisma, id) : null;
+    if (!update) return notFound(res);
+    if (update.authorId !== (res.locals.currentUser as User).id) return forbidden(res);
+    res.render('update-edit', { update, draft: update.text, error: null });
+  });
+
+  router.post('/updates/:id/edit', async (req, res) => {
+    const id = parseId(req.params.id);
+    if (!id) return notFound(res);
+    const raw = (req.body as Record<string, unknown> | undefined)?.text;
+    const text = typeof raw === 'string' ? raw : '';
+    const result = await editUpdate(prisma, id, (res.locals.currentUser as User).id, text);
+    if (!result.ok) {
+      if (result.reason === 'invalid') {
+        res.status(400).render('update-edit', { update: { id }, draft: text, error: result.error });
+        return;
+      }
+      return result.reason === 'forbidden' ? forbidden(res) : notFound(res);
+    }
+    req.session.flash =
+      result.status === STATUS_PENDING
+        ? 'Your update is waiting for review before others can see it.'
+        : 'Your update has been saved.';
+    res.redirect(303, '/');
+  });
+
+  router.post('/updates/:id/delete', async (req, res) => {
+    const id = parseId(req.params.id);
+    const result = id
+      ? await deleteUpdate(prisma, id, (res.locals.currentUser as User).id)
+      : ({ ok: false, reason: 'not-found' } as const);
+    if (!result.ok) return result.reason === 'forbidden' ? forbidden(res) : notFound(res);
+    req.session.flash = 'Your update has been deleted.';
     res.redirect(303, '/');
   });
 

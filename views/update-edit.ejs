@@ -1,0 +1,15 @@
+<%- include('partials/head', { title: 'Edit update' }) %>
+<h1>Edit your update</h1>
+<form method="post" action="/updates/<%= update.id %>/edit" novalidate>
+  <%- include('partials/csrf') %>
+  <p>
+    <label for="text">Update</label>
+    <textarea id="text" name="text" rows="6" maxlength="4000"
+      <% if (error) { %>aria-invalid="true" aria-describedby="text-errors"<% } %>><%= draft %></textarea>
+    <small>Up to 2,000 characters.</small>
+    <%- include('partials/field-errors', { id: 'text', messages: error ? [error] : [] }) %>
+  </p>
+  <button type="submit">Save update</button>
+  <a href="/">Cancel</a>
+</form>
+<%- include('partials/foot') %>

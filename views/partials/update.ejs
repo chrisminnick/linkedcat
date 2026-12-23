@@ -5,4 +5,13 @@
     <% if (update.status === 'pending') { %><strong class="pending">Pending review</strong><% } %>
   </header>
   <p class="update-text" style="white-space: pre-wrap"><%= update.text %></p>
+  <% if (locals.currentUser && update.author.id === currentUser.id) { %>
+    <footer>
+      <a href="/updates/<%= update.id %>/edit" aria-label="Edit this update">Edit</a>
+      <form method="post" action="/updates/<%= update.id %>/delete" class="inline">
+        <%- include('csrf') %>
+        <button type="submit" aria-label="Delete this update">Delete</button>
+      </form>
+    </footer>
+  <% } %>
 </article>
