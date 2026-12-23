@@ -347,8 +347,18 @@
     "checks": [
       "A19"
     ],
-    "status": "not started",
-    "evidence": []
+    "status": "complete",
+    "evidence": [
+      "Scope note: A19's 'gone from every feed' part is re-checked in T18 once feeds include connections",
+      "Verified 2026-12-23 on a fresh `git clone` of commit b7c702f; npm ci 0 vulnerabilities; db:setup applied 8 migrations",
+      "npm test: Test Files 22 passed (22), Tests 240 passed (240)",
+      "tests/integration/edit-delete-update.test.ts: Edit/Delete shown on own updates; edit form shows current text; edit saves trimmed text (status published, flash 'Your update has been saved.'); whitespace-only and 2,001-character edits -> 400 with the same messages as new updates, old text kept; spammy edit re-checked and held as pending with reasons (N6); unchanged text is not a duplicate of itself; a held update edited to clean text becomes published with no reasons; delete removes it (flash 'Your update has been deleted.')",
+      "D13: another owner gets 403 on the edit page, edit and delete ('You can only change your own updates.'), text unchanged, no Edit link shown to them; unknown id -> 404; no CSRF token -> 403, text unchanged",
+      "Mutation check: removing the author check from delete -> 1 failure; restored -> all pass",
+      "npm run e2e: 26 passed, incl. 'A19: an owner edits and then deletes their own update'",
+      "Defect found by e2e and fixed before merge: the update's 'Edit' link was ambiguous with the header's 'Edit profile'; controls are now labelled 'Edit this update' / 'Delete this update'",
+      "Lint clean; typecheck 0 errors"
+    ]
   },
   {
     "task": "T18",
