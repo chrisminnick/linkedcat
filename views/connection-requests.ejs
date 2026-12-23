@@ -1,0 +1,16 @@
+<%- include('partials/head', { title: 'Connection requests' }) %>
+<h1>Connection requests</h1>
+<% if (incoming.length === 0) { %>
+  <p>You have no connection requests waiting.</p>
+<% } else { %>
+  <ul class="requests">
+    <% incoming.forEach(function (r) { %>
+      <li>
+        <a href="/owners/<%= r.requester.id %>"><%= r.requester.displayName %></a>
+        wants to connect.
+        <%- include('partials/answer-buttons', { requestId: r.id, name: r.requester.displayName, returnTo: null }) %>
+      </li>
+    <% }) %>
+  </ul>
+<% } %>
+<%- include('partials/foot') %>

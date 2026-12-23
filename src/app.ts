@@ -10,6 +10,7 @@ import { loadCurrentUser, requireSignIn } from './auth/guard.js';
 import { sessionMiddleware } from './auth/session.js';
 import { adminRoutes } from './routes/admin.js';
 import { directoryRoutes } from './routes/directory.js';
+import { connectionRoutes } from './routes/connections.js';
 import { homeRoutes } from './routes/home.js';
 import { ownerRoutes } from './routes/owners.js';
 import { profileRoutes } from './routes/profile.js';
@@ -41,6 +42,11 @@ export function createApp({ prisma, uploadDir = defaultUploadDir() }: AppDepende
   app.post('/profile/photo', parsePhotoUpload);
   app.use(csrfProtection);
   app.use(loadCurrentUser(prisma));
+  app.use((req, res, next) => {
+    res.locals.flash = req.session.flash ?? null;
+    delete req.session.flash;
+    next();
+  });
 
   // Public: sign-up, sign-in, sign-out (decision N1).
   app.use(registerRoutes(prisma));
@@ -52,6 +58,7 @@ export function createApp({ prisma, uploadDir = defaultUploadDir() }: AppDepende
   app.use(profileRoutes(prisma, uploadDir));
   app.use(ownerRoutes(prisma));
   app.use(directoryRoutes(prisma));
+  app.use(connectionRoutes(prisma));
   app.use(adminRoutes(prisma));
 
   app.use((_req, res) => {

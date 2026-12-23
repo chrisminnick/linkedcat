@@ -23,6 +23,8 @@ export interface Relationship {
   outgoing: boolean;
   /** The other owner has a pending request to the viewer. */
   incoming: boolean;
+  /** Id of that incoming request, for the approve and deny buttons. */
+  incomingRequestId: number | null;
 }
 
 export async function relationship(
@@ -31,7 +33,13 @@ export async function relationship(
   otherId: number,
 ): Promise<Relationship> {
   if (viewerId === otherId)
-    return { self: true, connected: false, outgoing: false, incoming: false };
+    return {
+      self: true,
+      connected: false,
+      outgoing: false,
+      incoming: false,
+      incomingRequestId: null,
+    };
   const [connected, requests] = await Promise.all([
     areConnected(db, viewerId, otherId),
     db.connectionRequest.findMany({
@@ -41,7 +49,7 @@ export async function relationship(
           { requesterId: otherId, recipientId: viewerId },
         ],
       },
-      select: { requesterId: true },
+      select: { id: true, requesterId: true },
     }),
   ]);
   return {
@@ -49,6 +57,7 @@ export async function relationship(
     connected,
     outgoing: requests.some((r) => r.requesterId === viewerId),
     incoming: requests.some((r) => r.requesterId === otherId),
+    incomingRequestId: requests.find((r) => r.requesterId === otherId)?.id ?? null,
   };
 }
 
@@ -95,4 +104,70 @@ export async function sendRequest(
     }
     throw err;
   }
+}
+
+/** Pending requests sent to an owner, oldest first. */
+export function incomingRequests(prisma: PrismaClient, recipientId: number) {
+  return prisma.connectionRequest.findMany({
+    where: { recipientId },
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    select: { id: true, createdAt: true, requester: { select: { id: true, displayName: true } } },
+  });
+}
+
+export type AnswerResult = { ok: true; requesterName: string } | { ok: false };
+
+/**
+ * Approves a request sent to recipientId: creates one mutual connection and
+ * revokes any request in the other direction, in one transaction (R1, D11).
+ */
+export async function approveRequest(
+  prisma: PrismaClient,
+  requestId: number,
+  recipientId: number,
+): Promise<AnswerResult> {
+  try {
+    return await prisma.$transaction(async (tx) => {
+      const req = await tx.connectionRequest.findFirst({
+        where: { id: requestId, recipientId },
+        select: { requesterId: true, requester: { select: { displayName: true } } },
+      });
+      if (!req) return { ok: false } as const;
+      const { count } = await tx.connectionRequest.deleteMany({
+        where: { id: requestId, recipientId },
+      });
+      if (count === 0) return { ok: false } as const;
+      // The reverse request is no longer needed (D11).
+      await tx.connectionRequest.deleteMany({
+        where: { requesterId: recipientId, recipientId: req.requesterId },
+      });
+      if (!(await areConnected(tx, req.requesterId, recipientId))) {
+        await connect(tx, req.requesterId, recipientId);
+      }
+      return { ok: true, requesterName: req.requester.displayName } as const;
+    });
+  } catch (err) {
+    // A simultaneous approval of the reverse request already connected the pair.
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
+      return { ok: false };
+    }
+    throw err;
+  }
+}
+
+/** Denies a request sent to recipientId. No connection; the requester may ask again. */
+export async function denyRequest(
+  prisma: PrismaClient,
+  requestId: number,
+  recipientId: number,
+): Promise<AnswerResult> {
+  const req = await prisma.connectionRequest.findFirst({
+    where: { id: requestId, recipientId },
+    select: { requester: { select: { displayName: true } } },
+  });
+  if (!req) return { ok: false };
+  const { count } = await prisma.connectionRequest.deleteMany({
+    where: { id: requestId, recipientId },
+  });
+  return count > 0 ? { ok: true, requesterName: req.requester.displayName } : { ok: false };
 }

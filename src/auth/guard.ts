@@ -9,6 +9,9 @@ export function loadCurrentUser(prisma: PrismaClient): RequestHandler {
     const user = userId ? await prisma.user.findUnique({ where: { id: userId } }) : null;
     if (userId && !user) delete req.session.userId;
     res.locals.currentUser = user;
+    res.locals.incomingRequestCount = user
+      ? await prisma.connectionRequest.count({ where: { recipientId: user.id } })
+      : 0;
     next();
   };
 }

@@ -15,6 +15,7 @@
       <% } else { %>
         <% if (relation.incoming) { %>
           <p><%= owner.displayName %> has asked to connect with you.</p>
+          <%- include('partials/answer-buttons', { requestId: relation.incomingRequestId, name: owner.displayName, returnTo: '/owners/' + owner.id }) %>
         <% } %>
         <% if (relation.outgoing) { %>
           <p>Request sent, waiting for <%= owner.displayName %> to reply.</p>

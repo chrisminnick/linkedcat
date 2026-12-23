@@ -31,3 +31,20 @@ export async function idOf(prisma: PrismaClient, owner: OwnerCredentials): Promi
 export function requestConnection(agent: TestAgent, recipientId: number) {
   return submitForm(agent, `/owners/${recipientId}`, `/owners/${recipientId}/connect`, {});
 }
+
+/** The pending request from one owner to another, if any. */
+export function pendingRequest(prisma: PrismaClient, requesterId: number, recipientId: number) {
+  return prisma.connectionRequest.findUnique({
+    where: { requesterId_recipientId: { requesterId, recipientId } },
+  });
+}
+
+/** Approves or denies a request from the recipient's requests page, as the buttons do. */
+export function answerRequest(agent: TestAgent, requestId: number, answer: 'approve' | 'deny') {
+  return submitForm(
+    agent,
+    '/connections/requests',
+    `/connections/requests/${requestId}/${answer}`,
+    {},
+  );
+}
