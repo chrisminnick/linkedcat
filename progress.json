@@ -525,8 +525,18 @@
     "checks": [
       "A26"
     ],
-    "status": "not started",
-    "evidence": []
+    "status": "complete",
+    "evidence": [
+      "A26 verified 2026-12-23 on a fresh `git clone` of commit f6a8478; npm ci 0 vulnerabilities; db:setup applied 10 migrations",
+      "npm test: Test Files 30 passed (30), Tests 320 passed (320)",
+      "tests/integration/moderation-queue.test.ts: the queue lists the held update and listing (not the clean update) with the author linked and the checker's reasons, plus approve/reject forms; admin nav shows 'Moderation (2)'; held items show 'Pending review' to the author and are hidden from a connected owner's feed, listing details (404) and browse",
+      "Approve: the update becomes published with no reasons and appears in the connection's feed (flash 'Approved. It is now visible.'); an approved listing is visible to other owners on details and browse. Reject: the update and listing are deleted (flash 'Rejected and deleted.'), then 'Nothing is waiting for review.'",
+      "Unknown ids, non-numeric ids and already-published items -> 404, nothing deleted",
+      "D13: an owner gets 403 on the queue and on approve/reject, and nothing changes; no CSRF token -> 403, still pending",
+      "Mutation check: letting moderation act on items that are not held -> 1 failure; restored -> all pass",
+      "npm run e2e: 33 passed, incl. 'A26: held content is pending for its author, hidden from others, and approved or rejected by an admin'",
+      "Lint clean; typecheck 0 errors"
+    ]
   },
   {
     "task": "T26",
