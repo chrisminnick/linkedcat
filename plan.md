@@ -95,11 +95,14 @@ them blocks T01 or T02.**
 | N2  | Are "display name" (registration) and "owner name" (profile) the same field? | **Decided 2026-12-23:** same field. It's set at sign-up and editable on the profile. | T03 |
 | N3  | Which profile fields are required? | **Decided 2026-12-23:** owner name only. Cats and location are optional. Owners with no location don't appear in the directory but can still be found by search. | T06 |
 | N4  | What is the password rule? | **Decided 2026-12-23:** at least 8 characters, including at least one number and at least one uppercase letter. | T03 |
-| N5  | Are password reset, email verification and account deletion in v1? | **Decided 2026-12-23:** no, all out of scope. | T03 |
+| N5  | Are password reset, email verification and account deletion in v1? | **Decided 2026-12-23:** no, all out of scope. Password reset by command was added later (N12). | T03 |
 | N6  | Does editing an update or listing re-run the spam check? | **Decided 2026-12-23:** yes for owners. Admin edits skip it. | T17 |
 | N7  | Can admins rename or delete categories, or only add them? | **Decided 2026-12-23:** admins can add, edit (rename) and delete categories and subcategories. | T20 |
-| N8  | Is there a deployment target, or does the app run locally only? | **Decided 2026-12-23:** local only for v1. Hosting is out of scope. | T26 |
+| N8  | Is there a deployment target, or does the app run locally only? | **Decided 2026-12-23:** local only for v1. Hosting is out of scope. Superseded by N10. | T26 |
 | N9  | When an admin deletes a category, what happens to its subcategories and its listings? | **Decided 2026-12-23:** admins can delete only empty categories (no subcategories and no listings); deleting a non-empty one is refused with an explanation. | T20 |
+| N10 | Where is the app hosted for the beta? | **Decided 2026-12-24:** a Docker container on Render's free plan, with Neon Postgres replacing SQLite everywhere. Photos are stored in Postgres behind an interface. See `docs/superpowers/specs/2026-12-24-beta-hosting-design.md`. | - |
+| N11 | Who can sign up during the beta? | **Decided 2026-12-24:** anyone with the shared invite code. | - |
+| N12 | How does an owner recover a forgotten password? | **Decided 2026-12-24:** the site's operator resets it with a command, which also signs the owner out everywhere. | - |
 
 ---
 
