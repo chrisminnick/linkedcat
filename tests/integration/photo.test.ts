@@ -1,28 +1,23 @@
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
+import { readFileSync } from 'node:fs';
 import request from 'supertest';
-import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../../src/app.js';
 import { createPrismaClient } from '../../src/db.js';
+import { PostgresPhotoStore } from '../../src/profiles/photo-store.js';
 import { MAX_PHOTO_BYTES } from '../../src/profiles/photo.js';
 import { csrfToken } from '../helpers/http.js';
 import { registerOwnerViaForm, signIn, TOM } from '../helpers/owners.js';
 import { resetDatabase } from '../helpers/reset-db.js';
 
 const prisma = createPrismaClient();
-const uploadDir = mkdtempSync(path.join(tmpdir(), 'linkedcat-photos-'));
-const app = createApp({ prisma, uploadDir });
+const app = createApp({ prisma });
 const fixture = (name: string) => readFileSync(`tests/fixtures/photos/${name}`);
 
-beforeEach(async () => {
-  await resetDatabase(prisma);
-  for (const f of readdirSync(uploadDir)) rmSync(path.join(uploadDir, f));
-});
-afterAll(async () => {
-  await prisma.$disconnect();
-  rmSync(uploadDir, { recursive: true, force: true });
-});
+beforeEach(() => resetDatabase(prisma));
+afterAll(() => prisma.$disconnect());
+
+const storedPhotos = async () =>
+  (await prisma.photo.findMany({ select: { filename: true } })).map((p) => p.filename);
 
 type Agent = Awaited<ReturnType<typeof registerOwnerViaForm>>;
 
@@ -52,7 +47,6 @@ describe('A11: profile photo', () => {
 
     const { photoFilename } = await tom();
     expect(photoFilename).toMatch(new RegExp(`^[a-f0-9]{32}\\${ext}$`));
-    expect(readFileSync(path.join(uploadDir, photoFilename ?? ''))).toEqual(fixture(name));
 
     const page = await agent.get(res.headers.location ?? '');
     expect(page.text).toContain('Your photo has been updated.');
@@ -60,6 +54,8 @@ describe('A11: profile photo', () => {
 
     const served = await agent.get(`/photos/${photoFilename}`);
     expect(served.status).toBe(200);
+    expect(fixture(name).equals(served.body as Buffer)).toBe(true);
+    expect(served.headers['cache-control']).toBe('private, max-age=86400');
     expect(served.headers['content-type']).toBe(
       { '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' }[ext],
     );
@@ -79,15 +75,14 @@ describe('A11: profile photo', () => {
     expect((await upload(agent, bytes, 'big.jpg')).status).toBe(303);
   });
 
-  it('replaces the previous photo and deletes its file', async () => {
+  it('replaces the previous photo and deletes it', async () => {
     const agent = await signedIn();
     await upload(agent, fixture('cat.jpg'), 'cat.jpg');
     const first = (await tom()).photoFilename ?? '';
     await upload(agent, fixture('cat.png'), 'cat.png');
     const second = (await tom()).photoFilename ?? '';
     expect(second).not.toBe(first);
-    expect(existsSync(path.join(uploadDir, first))).toBe(false);
-    expect(readdirSync(uploadDir)).toEqual([second]);
+    expect(await storedPhotos()).toEqual([second]);
   });
 
   it.each([
@@ -119,7 +114,7 @@ describe('A11: profile photo', () => {
       expect(res.text).toContain(message);
       expect(res.text).toContain(`src="/photos/${before}"`);
       expect((await tom()).photoFilename).toBe(before);
-      expect(readdirSync(uploadDir)).toEqual([before]);
+      expect(await storedPhotos()).toEqual([before]);
     },
   );
 
@@ -136,7 +131,7 @@ describe('A11: profile photo', () => {
     const res = await agent.post('/profile/photo').attach('photo', fixture('cat.jpg'), 'cat.jpg');
     expect(res.status).toBe(403);
     expect((await tom()).photoFilename).toBeNull();
-    expect(readdirSync(uploadDir)).toEqual([]);
+    expect(await storedPhotos()).toEqual([]);
   });
 
   it('refuses uploads from signed-out visitors', async () => {
@@ -148,7 +143,7 @@ describe('A11: profile photo', () => {
       .attach('photo', fixture('cat.jpg'), 'cat.jpg');
     expect(res.status).toBe(303);
     expect(res.headers.location).toMatch(/^\/sign-in/);
-    expect(readdirSync(uploadDir)).toEqual([]);
+    expect(await storedPhotos()).toEqual([]);
   });
 
   it('does not let a multipart body skip CSRF on other routes', async () => {
@@ -156,6 +151,42 @@ describe('A11: profile photo', () => {
     const res = await agent.post('/profile/edit').field('displayName', 'Hacked');
     expect(res.status).toBe(403);
     expect((await tom()).displayName).toBe('Tom');
+  });
+
+  it('keeps the old photo when saving the new one fails', async () => {
+    const agent = await signedIn();
+    await upload(agent, fixture('cat.jpg'), 'cat.jpg');
+    const before = (await tom()).photoFilename;
+
+    const photos = new PostgresPhotoStore(prisma);
+    photos.save = () => Promise.reject(new Error('storage is down'));
+    const broken = request.agent(createApp({ prisma, photos }));
+    await signIn(broken);
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const res = await upload(broken, fixture('cat.png'), 'cat.png');
+    quiet.mockRestore();
+    expect(res.status).toBe(500);
+    expect((await tom()).photoFilename).toBe(before);
+    expect(await storedPhotos()).toEqual([before]);
+  });
+
+  it('answers a repeat request with 304', async () => {
+    const agent = await signedIn();
+    await upload(agent, fixture('cat.jpg'), 'cat.jpg');
+    const url = `/photos/${(await tom()).photoFilename}`;
+    const first = await agent.get(url);
+    const again = await agent.get(url).set('If-None-Match', first.headers.etag ?? 'none');
+    expect(again.status).toBe(304);
+  });
+
+  it('keeps photos when the app restarts', async () => {
+    const agent = await signedIn();
+    await upload(agent, fixture('cat.jpg'), 'cat.jpg');
+    const restarted = request.agent(createApp({ prisma }));
+    await signIn(restarted);
+    const served = await restarted.get(`/photos/${(await tom()).photoFilename}`);
+    expect(served.status).toBe(200);
+    expect(fixture('cat.jpg').equals(served.body as Buffer)).toBe(true);
   });
 
   it('serves photos only to signed-in owners and only by exact name', async () => {

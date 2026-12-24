@@ -27,8 +27,3 @@ export function sessionSecret(): string {
   if (isProduction()) throw new Error('SESSION_SECRET must be set in production.');
   return DEV_SESSION_SECRET;
 }
-
-/** Where uploaded profile photos are stored. Defaults to ./uploads. */
-export function uploadDir(): string {
-  return process.env.UPLOAD_DIR ?? 'uploads';
-}

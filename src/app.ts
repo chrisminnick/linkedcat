@@ -3,8 +3,8 @@ import { fileURLToPath } from 'node:url';
 import express, { type ErrorRequestHandler, type Express } from 'express';
 import helmet from 'helmet';
 import type { PrismaClient } from './generated/prisma/client.js';
-import { uploadDir as defaultUploadDir } from './config.js';
 import { csrfProtection } from './auth/csrf.js';
+import { PostgresPhotoStore, type PhotoStore } from './profiles/photo-store.js';
 import { parsePhotoUpload } from './profiles/photo-upload.js';
 import { loadCurrentUser, requireSignIn } from './auth/guard.js';
 import { saveFlashBeforeRedirect } from './auth/save-flash.js';
@@ -22,13 +22,16 @@ import { signInRoutes } from './routes/sign-in.js';
 
 export interface AppDependencies {
   prisma: PrismaClient;
-  /** Folder for uploaded photos; defaults to UPLOAD_DIR or ./uploads. */
-  uploadDir?: string;
+  /** Where profile photos are kept; defaults to the database. */
+  photos?: PhotoStore;
 }
 
 const viewsDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'views');
 
-export function createApp({ prisma, uploadDir = defaultUploadDir() }: AppDependencies): Express {
+export function createApp({
+  prisma,
+  photos = new PostgresPhotoStore(prisma),
+}: AppDependencies): Express {
   const app = express();
   app.set('view engine', 'ejs');
   app.set('views', viewsDir);
@@ -60,7 +63,7 @@ export function createApp({ prisma, uploadDir = defaultUploadDir() }: AppDepende
   // Everything below requires a signed-in owner.
   app.use(requireSignIn);
   app.use(homeRoutes(prisma));
-  app.use(profileRoutes(prisma, uploadDir));
+  app.use(profileRoutes(prisma, photos));
   app.use(ownerRoutes(prisma));
   app.use(directoryRoutes(prisma));
   app.use(connectionRoutes(prisma));

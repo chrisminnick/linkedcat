@@ -23,7 +23,6 @@ export default defineConfig({
       DATABASE_URL: e2eDatabaseUrl(),
       DIRECT_DATABASE_URL: e2eDatabaseUrl(),
       INVITE_CODE: '',
-      UPLOAD_DIR: 'e2e-uploads',
     },
     reuseExistingServer: false,
     timeout: 30_000,

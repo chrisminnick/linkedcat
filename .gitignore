@@ -8,5 +8,3 @@ coverage/
 *.db-wal
 *.db-shm
 src/generated/
-uploads/
-e2e-uploads/
