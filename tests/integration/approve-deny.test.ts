@@ -1,6 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../../src/app.js';
 import { areConnected } from '../../src/connections/connections.js';
+import { approveRequest } from '../../src/connections/connections.js';
 import { createPrismaClient } from '../../src/db.js';
 import {
   MIA,
@@ -199,4 +200,31 @@ describe('A15: crossing requests', () => {
     expect(await prisma.connection.count()).toBe(1);
     expect(await prisma.connectionRequest.count()).toBe(0);
   });
+
+  it('survives many simultaneous crossing approvals', async () => {
+    const [a, b] = await Promise.all(
+      ['a', 'b'].map((n) =>
+        prisma.user.create({
+          data: { email: `${n}@example.com`, passwordHash: 'x', displayName: n },
+        }),
+      ),
+    );
+    if (!a || !b) throw new Error('owners were not created');
+    for (let round = 0; round < 50; round++) {
+      await prisma.connection.deleteMany();
+      const toB = await prisma.connectionRequest.create({
+        data: { requesterId: a.id, recipientId: b.id },
+      });
+      const toA = await prisma.connectionRequest.create({
+        data: { requesterId: b.id, recipientId: a.id },
+      });
+      const results = await Promise.all([
+        approveRequest(prisma, toB.id, b.id),
+        approveRequest(prisma, toA.id, a.id),
+      ]);
+      expect(results.filter((r) => r.ok)).toHaveLength(1);
+      expect(await prisma.connection.count()).toBe(1);
+      expect(await prisma.connectionRequest.count()).toBe(0);
+    }
+  }, 30_000);
 });
