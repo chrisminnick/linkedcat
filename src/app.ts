@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import express, { type ErrorRequestHandler, type Express } from 'express';
 import helmet from 'helmet';
 import type { PrismaClient } from './generated/prisma/client.js';
+import { isProduction } from './config.js';
 import { csrfProtection } from './auth/csrf.js';
 import { PostgresPhotoStore, type PhotoStore } from './profiles/photo-store.js';
 import { parsePhotoUpload } from './profiles/photo-upload.js';
@@ -35,6 +36,8 @@ export function createApp({
   const app = express();
   app.set('view engine', 'ejs');
   app.set('views', viewsDir);
+  // The host's proxy handles HTTPS. Without this, secure session cookies are never sent.
+  if (isProduction()) app.set('trust proxy', 1);
   app.use(helmet());
 
   // Operational check; public and session-free.
