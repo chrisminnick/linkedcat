@@ -455,8 +455,18 @@
     "checks": [
       "A24"
     ],
-    "status": "not started",
-    "evidence": []
+    "status": "complete",
+    "evidence": [
+      "Scope note: the Edit/Delete controls on the listing details page and the A24 browser walk-through come in T24, when that page exists; T22's planned evidence is test evidence",
+      "A24 verified 2026-12-23 on a fresh `git clone` of commit 0dbdb74; npm ci 0 vulnerabilities; db:setup applied 10 migrations",
+      "npm test: Test Files 27 passed (27), Tests 293 passed (293)",
+      "tests/integration/edit-delete-listing.test.ts: the edit form shows current values and a delete form; the owner saves changes incl. clearing location and URL (flash 'Your listing has been saved.'); invalid edits -> 400 with the creation messages, old values kept; owner edits re-run the spam check (N6): unchanged text stays published (not a duplicate of itself), 'free money' -> pending with reasons, clean text -> published with no reasons; the owner deletes (flash 'Your listing has been deleted.')",
+      "D13: another owner gets 403 on the edit page, edit and delete ('You can only change your own listings.'), nothing changes; unknown id -> 404; no CSRF token -> 403",
+      "Admin: edits another owner's listing with blocked phrases and it stays published with no reasons and the same owner (N6, admin edits skip the check); an admin edit of a held listing leaves it held; an admin deletes another owner's listing",
+      "Mutation checks: letting anyone manage a listing -> 1 failure; spam-checking admin edits -> 2 failures; restored -> all pass",
+      "npm run e2e: 29 passed (no regressions)",
+      "Lint clean; typecheck 0 errors"
+    ]
   },
   {
     "task": "T23",
