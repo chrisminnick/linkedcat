@@ -128,9 +128,11 @@ describe('A12: searching owners', () => {
     expect(res.status).toBe(303);
   });
 
-  it('is linked from the header', async () => {
+  it('is linked from the menu and searched from the header', async () => {
     const agent = await searcher();
-    expect((await agent.get('/')).text).toContain('href="/owners/search">Find owners</a>');
+    const { text } = await agent.get('/');
+    expect(text).toMatch(/href="\/owners\/search">.*Find owners<\/a>/);
+    expect(text).toContain('action="/owners/search"');
   });
 });
 

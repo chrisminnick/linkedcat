@@ -1,7 +1,9 @@
 <%- include('partials/head', { title: owner.displayName }) %>
 <article class="profile">
   <% if (owner.photoFilename) { %>
-    <img src="/photos/<%= owner.photoFilename %>" alt="Photo of <%= owner.displayName %>" width="160">
+    <img class="avatar avatar-profile" src="/photos/<%= owner.photoFilename %>" alt="Photo of <%= owner.displayName %>">
+  <% } else { %>
+    <%- include('partials/avatar', { person: owner, size: 'profile' }) %>
   <% } %>
   <h1><%= owner.displayName %></h1>
   <p class="location"><%= location || 'Location not shared.' %></p>
@@ -14,7 +16,7 @@
         <p>You are connected with <%= owner.displayName %>.</p>
         <form method="post" action="/owners/<%= owner.id %>/disconnect">
           <%- include('partials/csrf') %>
-          <button type="submit">Disconnect</button>
+          <button type="submit" class="neutral">Disconnect</button>
         </form>
       <% } else { %>
         <% if (relation.incoming) { %>
@@ -25,7 +27,7 @@
           <p>Request sent, waiting for <%= owner.displayName %> to reply.</p>
           <form method="post" action="/connections/requests/<%= relation.outgoingRequestId %>/cancel">
             <%- include('partials/csrf') %>
-            <button type="submit">Cancel request</button>
+            <button type="submit" class="neutral">Cancel request</button>
           </form>
         <% } else if (!relation.incoming) { %>
           <form method="post" action="/owners/<%= owner.id %>/connect">
@@ -41,13 +43,13 @@
   <% if (cats.length === 0) { %>
     <p>No cats listed yet.</p>
   <% } else { %>
-    <ul class="cats">
+    <ul class="cats chips">
       <% cats.forEach(function (cat) { %><li><%= cat.name %></li><% }) %>
     </ul>
   <% } %>
 
   <% if (isSelf) { %>
-    <p><a href="/profile/edit">Edit your profile</a></p>
+    <p><a class="button secondary" href="/profile/edit">Edit your profile</a></p>
   <% } %>
 </article>
 <%- include('partials/foot') %>

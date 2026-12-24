@@ -1,10 +1,10 @@
 <form method="post" action="/connections/requests/<%= requestId %>/approve" class="inline">
   <%- include('csrf') %>
   <% if (locals.returnTo) { %><input type="hidden" name="returnTo" value="<%= returnTo %>"><% } %>
-  <button type="submit" aria-label="Approve <%= name %>">Approve</button>
+  <button type="submit" aria-label="Accept <%= name %>">Accept</button>
 </form>
 <form method="post" action="/connections/requests/<%= requestId %>/deny" class="inline">
   <%- include('csrf') %>
   <% if (locals.returnTo) { %><input type="hidden" name="returnTo" value="<%= returnTo %>"><% } %>
-  <button type="submit" aria-label="Deny <%= name %>">Deny</button>
+  <button type="submit" class="neutral" aria-label="Decline <%= name %>">Decline</button>
 </form>

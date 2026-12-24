@@ -75,6 +75,8 @@ export async function publishUpdate(
   return { ok: true, status };
 }
 
+const authorFields = { select: { id: true, displayName: true, photoFilename: true } } as const;
+
 /** An owner's own updates, newest first, including any held for review. */
 export function ownUpdates(prisma: PrismaClient, authorId: number, take = 20) {
   return prisma.update.findMany({
@@ -86,7 +88,7 @@ export function ownUpdates(prisma: PrismaClient, authorId: number, take = 20) {
       text: true,
       status: true,
       createdAt: true,
-      author: { select: { id: true, displayName: true } },
+      author: authorFields,
     },
   });
 }
@@ -169,7 +171,7 @@ export async function feedFor(prisma: PrismaClient, userId: number, page: number
       text: true,
       status: true,
       createdAt: true,
-      author: { select: { id: true, displayName: true } },
+      author: authorFields,
     },
   });
   return { updates: rows.slice(0, FEED_PAGE_SIZE), hasNext: rows.length > FEED_PAGE_SIZE };

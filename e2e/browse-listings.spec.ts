@@ -26,7 +26,7 @@ test('A3 filter + A5 + A27: filter listings by category; no results offers a way
     await expect(page.getByRole('status')).toHaveText('Your listing has been created.');
   }
 
-  await page.getByRole('link', { name: 'Listings' }).click();
+  await page.getByRole('link', { name: 'Listings', exact: true }).click();
   await page.getByLabel('Category').selectOption({ label: 'Pet services' });
   await page.getByRole('button', { name: 'Filter' }).click();
   const result = page.locator('article.listing-summary').filter({ hasText: sitter });

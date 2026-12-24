@@ -39,7 +39,7 @@
 
 <h2>Your photo</h2>
 <% if (photoFilename) { %>
-  <p><img src="/photos/<%= photoFilename %>" alt="Your profile photo" width="160"></p>
+  <p><img class="avatar avatar-profile" src="/photos/<%= photoFilename %>" alt="Your profile photo"></p>
 <% } else { %>
   <p>You have not added a photo yet.</p>
 <% } %>
@@ -59,13 +59,13 @@
 <% if (cats.length === 0) { %>
   <p>You have not added any cats yet.</p>
 <% } else { %>
-  <ul class="cats">
+  <ul class="cats chips">
     <% cats.forEach(function (cat) { %>
       <li>
         <%= cat.name %>
         <form method="post" action="/profile/cats/<%= cat.id %>/delete" class="inline">
           <%- include('partials/csrf') %>
-          <button type="submit" aria-label="Remove <%= cat.name %>">Remove</button>
+          <button type="submit" class="link-button" aria-label="Remove <%= cat.name %>">Remove</button>
         </form>
       </li>
     <% }) %>

@@ -1,4 +1,5 @@
 import { expect, test, type Browser } from '@playwright/test';
+import { openAccountMenu } from './support/owners.js';
 
 const stamp = Date.now();
 const city = `Driftwood${stamp}`;
@@ -24,7 +25,7 @@ async function signedInPage(browser: Browser, owner: typeof lister) {
   await page.getByLabel('Email').fill(owner.email);
   await page.getByLabel('Password').fill(owner.password);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your feed' })).toBeVisible();
   return page;
 }
 
@@ -32,6 +33,7 @@ test('A13: an owner browses the directory by state, then city, to a profile', as
   browser,
 }) => {
   const lex = await signedInPage(browser, lister);
+  await openAccountMenu(lex);
   await lex.getByRole('link', { name: 'Edit profile' }).click();
   await lex.getByLabel('State').selectOption('WY');
   await lex.getByLabel('City').fill(city);
@@ -39,6 +41,7 @@ test('A13: an owner browses the directory by state, then city, to a profile', as
   await expect(lex.getByRole('status')).toHaveText('Your profile has been saved.');
 
   const bea = await signedInPage(browser, browserOwner);
+  await bea.getByRole('link', { name: 'Find owners' }).click();
   await bea.getByRole('link', { name: 'Directory' }).click();
   await expect(bea.getByRole('heading', { name: 'Owner directory' })).toBeVisible();
   await bea.getByRole('link', { name: 'Wyoming' }).click();

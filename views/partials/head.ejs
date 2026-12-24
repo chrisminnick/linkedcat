@@ -4,26 +4,59 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><%= title %> · LinkedCat</title>
+  <link rel="stylesheet" href="<%= asset('site.css') %>">
+  <link rel="icon" type="image/png" href="<%= asset('img/favicon.png') %>">
+  <script src="<%= asset('site.js') %>" defer></script>
 </head>
-<body>
-  <header>
-    <strong>LinkedCat</strong>
-    <% if (locals.currentUser) { %>
-      <nav>
-        <a href="/owners/search">Find owners</a>
-        <a href="/directory">Directory</a>
-        <a href="/listings">Listings</a>
-        <a href="/connections">Connections</a>
-        <a href="/connections/requests">Requests<%= locals.incomingRequestCount ? ' (' + incomingRequestCount + ')' : '' %></a>
-        <a href="/owners/<%= locals.currentUser.id %>">My profile</a>
-        <a href="/profile/edit">Edit profile</a>
-        <% if (locals.currentUser.role === 'admin') { %><a href="/admin/owners">Admin</a><% } %>
-      </nav>
-      <form method="post" action="/sign-out" class="sign-out">
-        <%- include('csrf') %>
-        <button type="submit">Sign out</button>
+<% const me = locals.currentUser; %>
+<body class="<%= me ? 'signed-in' : 'signed-out' %>">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="/"><img src="<%= asset('img/logo.png') %>" alt="LinkedCat" width="640" height="154"></a>
+    <% if (me) { %>
+      <form method="get" action="/owners/search" class="site-search">
+        <%- include('icon', { name: 'search' }) %>
+        <input name="q" type="search" maxlength="100" aria-label="Find owners, cats, or cities" placeholder="Find owners, cats, or cities">
       </form>
+      <details class="account">
+        <summary aria-label="Account menu for <%= me.displayName.split(' ')[0] %>">
+          <%- include('avatar', { person: me, size: 'small' }) %>
+          <span class="account-name"><%= me.displayName.split(' ')[0] %></span>
+          <%- include('icon', { name: 'chevron-down' }) %>
+        </summary>
+        <div class="account-menu">
+          <p>Signed in as <%= me.displayName %></p>
+          <a href="/profile/edit">Edit profile</a>
+          <% if (me.role === 'admin') { %><a href="/admin/owners">Admin</a><% } %>
+          <form method="post" action="/sign-out" class="sign-out">
+            <%- include('csrf') %>
+            <button type="submit">Sign out</button>
+          </form>
+        </div>
+      </details>
     <% } %>
   </header>
-  <main>
+  <div class="shell">
+  <% if (me) {
+    const here = locals.path || '';
+    const waiting = locals.incomingRequestCount || 0;
+    const place = shortLocation(me.city, me.state);
+    const at = function (test) { return test ? ' aria-current="page"' : ''; };
+  %>
+    <aside class="sidebar">
+      <div class="sidebar-profile">
+        <%- include('avatar', { person: me, size: 'large' }) %>
+        <strong><%= me.displayName %></strong>
+        <% if (place) { %><span class="place-line"><%- include('icon', { name: 'pin' }) %><%= place %></span><% } %>
+      </div>
+      <nav class="main-nav" aria-label="Main">
+        <a href="/"<%- at(here === '/') %>><%- include('icon', { name: 'home' }) %>Feed</a>
+        <a href="/owners/search"<%- at(here === '/owners/search' || here.startsWith('/directory')) %>><%- include('icon', { name: 'search' }) %>Find owners</a>
+        <a href="/connections"<%- at(here.startsWith('/connections')) %>><%- include('icon', { name: 'people' }) %>Connections<% if (waiting) { %> <span class="badge"><%= waiting %><span class="visually-hidden"> waiting</span></span><% } %></a>
+        <a href="/listings"<%- at(here.startsWith('/listings')) %>><%- include('icon', { name: 'store' }) %>Listings</a>
+        <a href="/owners/<%= me.id %>"<%- at(here === '/owners/' + me.id || here.startsWith('/profile')) %>><%- include('icon', { name: 'person' }) %>My profile</a>
+      </nav>
+    </aside>
+  <% } %>
+  <main id="main" class="<%= locals.layout || 'page' %>">
     <% if (locals.flash) { %><p role="status" class="flash"><%= flash %></p><% } %>

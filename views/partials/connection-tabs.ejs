@@ -1,0 +1,5 @@
+<% const waiting = locals.incomingRequestCount || 0; %>
+<%- include('tabs', { label: 'Connections', tabs: [
+  { href: '/connections', text: 'My connections', current: current === 'connections' },
+  { href: '/connections/requests', text: 'Requests' + (waiting ? ' (' + waiting + ')' : ''), current: current === 'requests' },
+] }) %>

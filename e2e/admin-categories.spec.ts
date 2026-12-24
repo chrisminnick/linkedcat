@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { expect, test } from '@playwright/test';
 import { e2eDatabaseUrl } from '../tests/helpers/disposable-db.js';
-import { newOwner, registeredPage, signIn } from './support/owners.js';
+import { newOwner, registeredPage, signIn, openAccountMenu } from './support/owners.js';
 
 test('A22: an admin adds, renames and deletes categories; non-empty ones are kept; owners are forbidden', async ({
   browser,
@@ -16,6 +16,7 @@ test('A22: an admin adds, renames and deletes categories; non-empty ones are kep
   );
   const page = await (await browser.newContext()).newPage();
   await signIn(page, admin);
+  await openAccountMenu(page);
   await page.getByRole('link', { name: 'Admin' }).click();
   await page.getByRole('link', { name: 'Categories' }).click();
 

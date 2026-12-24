@@ -1,11 +1,14 @@
-<ul class="owner-results">
+<ul class="owner-results people">
   <% results.forEach(function (owner) { %>
     <li>
-      <a class="owner-name" href="/owners/<%= owner.id %>"><%= owner.displayName %></a>
-      <% if (owner.location) { %><span class="location"><%= owner.location %></span><% } %>
-      <% if (owner.cats.length) { %>
-        <span class="cats">Cats: <%= owner.cats.map(function (c) { return c.name; }).join(', ') %></span>
-      <% } %>
+      <%- include('avatar', { person: owner, size: 'medium' }) %>
+      <div class="person">
+        <a class="owner-name" href="/owners/<%= owner.id %>"><%= owner.displayName %></a>
+        <% if (owner.location) { %><span class="location"><%= owner.location %></span><% } %>
+        <% if (owner.cats.length) { %>
+          <span class="cat-names">Cats: <%= owner.cats.map(function (c) { return c.name; }).join(', ') %></span>
+        <% } %>
+      </div>
     </li>
   <% }) %>
 </ul>

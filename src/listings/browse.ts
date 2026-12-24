@@ -66,6 +66,31 @@ export async function browseListings(
   };
 }
 
+/** Top-level categories, in the order they were added, for the home page. */
+export function topCategories(prisma: PrismaClient) {
+  return prisma.category.findMany({
+    where: { parentId: null },
+    orderBy: { id: 'asc' },
+    select: { id: true, name: true },
+  });
+}
+
+/** The newest published listing, or null. */
+export async function newestListing(prisma: PrismaClient) {
+  const listing = await prisma.listing.findFirst({
+    where: { status: STATUS_PUBLISHED },
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    select: {
+      id: true,
+      name: true,
+      city: true,
+      state: true,
+      category: { select: { name: true, parent: { select: { name: true } } } },
+    },
+  });
+  return listing && { ...listing, topCategory: (listing.category.parent ?? listing.category).name };
+}
+
 /**
  * A listing's details (A25). A held listing is shown only to its author and
  * admins; for anyone else it is "not found", the same as a missing one.

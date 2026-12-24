@@ -153,9 +153,9 @@ describe('A13: owner directory', () => {
     expect(res.text).toContain('&lt;b&gt;Evil&lt;/b&gt;');
   });
 
-  it('requires sign-in (N1) and is linked from the header', async () => {
+  it('requires sign-in (N1) and is linked from the Find owners page', async () => {
     expect((await request(app).get('/directory')).status).toBe(303);
     const agent = await viewer();
-    expect((await agent.get('/')).text).toContain('href="/directory">Directory</a>');
+    expect((await agent.get('/owners/search')).text).toContain('href="/directory">Directory</a>');
   });
 });

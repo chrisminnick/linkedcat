@@ -1,6 +1,7 @@
 <%- include('partials/head', { title: 'Find owners' }) %>
 <h1>Find owners</h1>
-<form method="get" action="/owners/search" role="search">
+<%- include('partials/find-tabs', { current: 'search' }) %>
+<form method="get" action="/owners/search" role="search" class="search-form">
   <label for="q">Search by owner name, cat name, city or state</label>
   <input id="q" name="q" type="search" value="<%= q %>"
     <% if (error) { %>aria-invalid="true" aria-describedby="q-errors"<% } %>>
@@ -12,7 +13,7 @@
   <p role="status">No owners match “<%= q %>”. Try a different name, city or state.</p>
 <% } else if (results) { %>
   <%- include('partials/owner-results', { results: results }) %>
-  <nav aria-label="Pages">
+  <nav aria-label="Pages" class="pages">
     <% if (page > 1) { %><a href="/owners/search?q=<%= encodeURIComponent(q) %>&amp;page=<%= page - 1 %>">Previous</a><% } %>
     <% if (hasNext) { %><a href="/owners/search?q=<%= encodeURIComponent(q) %>&amp;page=<%= page + 1 %>">Next</a><% } %>
   </nav>

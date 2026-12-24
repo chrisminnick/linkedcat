@@ -1,5 +1,6 @@
 <%- include('partials/head', { title: 'Directory' }) %>
 <h1>Owner directory</h1>
+<%- include('partials/find-tabs', { current: 'directory' }) %>
 <% if (states.length === 0) { %>
   <p role="status">No owners have listed a location yet.</p>
 <% } else { %>

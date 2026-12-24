@@ -1,5 +1,7 @@
 import { Router, type Response } from 'express';
 import type { PrismaClient, User } from '../generated/prisma/client.js';
+import { incomingRequests } from '../connections/connections.js';
+import { newestListing, topCategories } from '../listings/browse.js';
 import {
   deleteUpdate,
   editUpdate,
@@ -10,7 +12,7 @@ import {
 } from '../updates/updates.js';
 import { pageNumber, parseId } from './params.js';
 
-/** The signed-in home page: compose box and feed. */
+/** The signed-in home page: compose box, feed, requests and listings. */
 export function homeRoutes(prisma: PrismaClient): Router {
   const router = Router();
 
@@ -20,13 +22,21 @@ export function homeRoutes(prisma: PrismaClient): Router {
   ) {
     const me = res.locals.currentUser as User;
     const page = opts.page ?? 1;
-    const feed = await feedFor(prisma, me.id, page);
+    const [feed, requests, categories, listing] = await Promise.all([
+      feedFor(prisma, me.id, page),
+      incomingRequests(prisma, me.id),
+      topCategories(prisma),
+      newestListing(prisma),
+    ]);
     res.status(opts.status ?? 200).render('home', {
       updates: feed.updates,
       page,
       hasNext: feed.hasNext,
       error: opts.error ?? null,
       draft: opts.draft ?? '',
+      requests,
+      categories,
+      listing,
     });
   }
 

@@ -29,7 +29,7 @@
     <label for="description">Description</label>
     <textarea id="description" name="description" rows="6" maxlength="4000"
       <% if (errors.description) { %>aria-invalid="true" aria-describedby="description-errors"<% } %>><%= values.description %></textarea>
-    <small>Up to 2,000 characters.</small>
+    <small data-count-for="description" data-max="2000">Up to 2,000 characters.</small>
     <%- include('partials/field-errors', { id: 'description', messages: errors.description }) %>
   </p>
   <fieldset>
@@ -61,9 +61,9 @@
   <button type="submit"><%= submitLabel %></button>
 </form>
 <% if (deleteAction) { %>
-  <form method="post" action="<%= deleteAction %>">
+  <form method="post" action="<%= deleteAction %>" class="separate">
     <%- include('partials/csrf') %>
-    <button type="submit">Delete listing</button>
+    <button type="submit" class="danger">Delete listing</button>
   </form>
 <% } %>
 <%- include('partials/foot') %>

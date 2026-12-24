@@ -6,10 +6,10 @@
     <label for="text">Update</label>
     <textarea id="text" name="text" rows="6" maxlength="4000"
       <% if (error) { %>aria-invalid="true" aria-describedby="text-errors"<% } %>><%= draft %></textarea>
-    <small>Up to 2,000 characters.</small>
+    <small data-count-for="text" data-max="2000">Up to 2,000 characters.</small>
     <%- include('partials/field-errors', { id: 'text', messages: error ? [error] : [] }) %>
   </p>
   <button type="submit">Save update</button>
-  <a href="/">Cancel</a>
+  <a class="button neutral" href="/">Cancel</a>
 </form>
 <%- include('partials/foot') %>

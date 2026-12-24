@@ -1,0 +1,5 @@
+<nav class="tabs" aria-label="<%= label %>">
+  <% tabs.forEach(function (tab) { %>
+    <a href="<%= tab.href %>"<%- tab.current ? ' aria-current="page"' : '' %>><%= tab.text %></a>
+  <% }) %>
+</nav>

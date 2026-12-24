@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import sharp from 'sharp';
 import request from 'supertest';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../../src/app.js';
@@ -54,12 +55,49 @@ describe('A11: profile photo', () => {
 
     const served = await agent.get(`/photos/${photoFilename}`);
     expect(served.status).toBe(200);
-    expect(fixture(name).equals(served.body as Buffer)).toBe(true);
-    expect(served.headers['cache-control']).toBe('private, max-age=86400');
+    expect((await sharp(served.body as Buffer).metadata()).width).toBe(64);
+    // Names are random and never reused, so browsers may keep photos for good.
+    expect(served.headers['cache-control']).toBe('private, max-age=31536000, immutable');
     expect(served.headers['content-type']).toBe(
       { '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' }[ext],
     );
     expect(served.headers['x-content-type-options']).toBe('nosniff');
+  });
+
+  it('shrinks large photos and removes hidden details such as where they were taken', async () => {
+    const agent = await signedIn();
+    const big = await sharp({
+      create: { width: 3000, height: 2000, channels: 3, background: '#197d74' },
+    })
+      .withExif({ IFD0: { Copyright: 'secret-location' } })
+      .jpeg()
+      .toBuffer();
+    expect(big.includes('secret-location')).toBe(true);
+    expect((await upload(agent, big, 'big.jpg')).status).toBe(303);
+    const served = (await agent.get(`/photos/${(await tom()).photoFilename}`)).body as Buffer;
+    expect(await sharp(served).metadata()).toMatchObject({ width: 512, height: 341 });
+    expect(served.includes('secret-location')).toBe(false);
+  });
+
+  it('turns sideways phone photos upright', async () => {
+    const agent = await signedIn();
+    const sideways = await sharp({
+      create: { width: 300, height: 200, channels: 3, background: '#197d74' },
+    })
+      .withMetadata({ orientation: 6 })
+      .jpeg()
+      .toBuffer();
+    await upload(agent, sideways, 'phone.jpg');
+    const served = (await agent.get(`/photos/${(await tom()).photoFilename}`)).body as Buffer;
+    expect(await sharp(served).metadata()).toMatchObject({ width: 200, height: 300 });
+  });
+
+  it('rejects a damaged image and explains why', async () => {
+    const agent = await signedIn();
+    const res = await upload(agent, fixture('cat.png').subarray(0, 60), 'cat.png');
+    expect(res.status).toBe(400);
+    expect(res.text).toContain('Photo must be a JPEG, PNG or WebP image.');
+    expect(await storedPhotos()).toEqual([]);
   });
 
   it('names the file by its real type, not the uploaded name', async () => {
@@ -186,7 +224,7 @@ describe('A11: profile photo', () => {
     await signIn(restarted);
     const served = await restarted.get(`/photos/${(await tom()).photoFilename}`);
     expect(served.status).toBe(200);
-    expect(fixture('cat.jpg').equals(served.body as Buffer)).toBe(true);
+    expect((await sharp(served.body as Buffer).metadata()).width).toBe(64);
   });
 
   it('serves photos only to signed-in owners and only by exact name', async () => {

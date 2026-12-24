@@ -53,7 +53,9 @@ export function connectionRoutes(prisma: PrismaClient): Router {
           : `You declined the request from ${result.requesterName}.`;
       const returnTo = (req.body as Record<string, unknown> | undefined)?.returnTo;
       const destination = safeNextPath(returnTo);
-      res.redirect(303, destination === '/' ? REQUESTS_PAGE : destination);
+      // safeNextPath also returns / for anything it refuses.
+      const refused = destination === '/' && returnTo !== '/';
+      res.redirect(303, refused ? REQUESTS_PAGE : destination);
     });
   }
 

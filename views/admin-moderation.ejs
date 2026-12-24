@@ -12,7 +12,7 @@
   </form>
   <form method="post" action="/admin/moderation/<%= kind %>/<%= item.id %>/reject" class="inline">
     <%- include('partials/csrf') %>
-    <button type="submit" aria-label="Reject <%= label %>">Reject</button>
+    <button type="submit" class="danger" aria-label="Reject <%= label %>">Reject</button>
   </form>
 <% } %>
 
@@ -26,7 +26,7 @@
     <article class="held">
       <p>By <a href="/owners/<%= u.author.id %>"><%= u.author.displayName %></a>,
         <time datetime="<%= u.createdAt.toISOString() %>"><%= u.createdAt.toISOString().slice(0, 16).replace('T', ' ') %> UTC</time></p>
-      <p style="white-space: pre-wrap"><%= u.text %></p>
+      <p class="user-text"><%= u.text %></p>
       <% reasonsList(u.reasons) %>
       <% actions('updates', u, 'update by ' + u.author.displayName) %>
     </article>
@@ -39,7 +39,7 @@
     <article class="held">
       <h3><a href="/listings/<%= l.id %>"><%= l.name %></a></h3>
       <p><%= l.category %> · by <a href="/owners/<%= l.author.id %>"><%= l.author.displayName %></a></p>
-      <p style="white-space: pre-wrap"><%= l.description %></p>
+      <p class="user-text"><%= l.description %></p>
       <% if (l.url) { %><p><%= l.url %></p><% } %>
       <% reasonsList(l.reasons) %>
       <% actions('listings', l, 'listing ' + l.name) %>

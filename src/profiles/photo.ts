@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { detectImageType } from './image-type.js';
 import type { PhotoStore } from './photo-store.js';
+import { resizePhoto } from './resize-photo.js';
 
 export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 export const PHOTO_FILENAME = /^[a-f0-9]{32}\.(jpg|png|webp)$/;
@@ -26,8 +27,11 @@ export async function savePhoto(
   const type = detectImageType(bytes);
   if (!type) return { ok: false, error: PHOTO_ERRORS.wrongType };
 
+  const resized = await resizePhoto(bytes, type);
+  if (!resized) return { ok: false, error: PHOTO_ERRORS.wrongType };
+
   const filename = `${randomBytes(16).toString('hex')}.${type}`;
-  await photos.save(filename, bytes);
+  await photos.save(filename, resized);
 
   const previous = await prisma.user.findUniqueOrThrow({
     where: { id: userId },

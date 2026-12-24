@@ -4,7 +4,7 @@
 <% if (notice) { %>
   <p role="status"><%= notice %></p>
 <% } %>
-<table>
+<div class="table-scroll"><table>
   <thead><tr><th>Display name</th><th>Email</th><th>Role</th><th></th></tr></thead>
   <tbody>
     <% owners.forEach(function (owner) { %>
@@ -16,15 +16,15 @@
           <% if (owner.role !== 'admin') { %>
             <form method="post" action="/admin/owners/<%= owner.id %>/promote">
               <%- include('partials/csrf') %>
-              <button type="submit" aria-label="Make <%= owner.displayName %> an admin">Make admin</button>
+              <button type="submit" class="secondary" aria-label="Make <%= owner.displayName %> an admin">Make admin</button>
             </form>
           <% } %>
         </td>
       </tr>
     <% }) %>
   </tbody>
-</table>
-<nav aria-label="Pages">
+</table></div>
+<nav aria-label="Pages" class="pages">
   <% if (page > 1) { %><a href="/admin/owners?page=<%= page - 1 %>">Previous</a><% } %>
   <% if (hasNext) { %><a href="/admin/owners?page=<%= page + 1 %>">Next</a><% } %>
 </nav>

@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { expect, test, type Page } from '@playwright/test';
+import { openAccountMenu } from './support/owners.js';
 import { e2eDatabaseUrl } from '../tests/helpers/disposable-db.js';
 
 const stamp = Date.now();
@@ -15,7 +16,7 @@ async function signIn(page: Page, email: string, password: string) {
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your feed' })).toBeVisible();
 }
 
 test.describe.configure({ mode: 'serial' });
@@ -54,14 +55,17 @@ test('A9: the command-line admin promotes an owner, who can then use admin pages
   page,
 }) => {
   await signIn(page, admin.email, admin.password);
+  await openAccountMenu(page);
   await page.getByRole('link', { name: 'Admin' }).click();
   await expect(page.getByRole('heading', { name: 'Owners' })).toBeVisible();
   await page.getByRole('button', { name: `Make ${owner.name} an admin` }).click();
   await expect(page.getByRole('status')).toHaveText(`${owner.name} is now an admin.`);
   await expect(page.getByRole('button', { name: `Make ${owner.name} an admin` })).toHaveCount(0);
 
+  await openAccountMenu(page);
   await page.getByRole('button', { name: 'Sign out' }).click();
   await signIn(page, owner.email, owner.password);
+  await openAccountMenu(page);
   await page.getByRole('link', { name: 'Admin' }).click();
   await expect(page.getByRole('heading', { name: 'Owners' })).toBeVisible();
 });

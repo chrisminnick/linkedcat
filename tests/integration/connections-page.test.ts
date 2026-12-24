@@ -31,7 +31,7 @@ const signOut = (agent: Awaited<ReturnType<typeof signedInOwner>>) =>
   submitForm(agent, '/', '/sign-out', {});
 
 describe('My connections and requests pages', () => {
-  it('lists connections with profile links and disconnect buttons, and is in the header', async () => {
+  it('lists connections with profile links and disconnect buttons, and is in the menu', async () => {
     const tom = await signedInOwner(app, TOM);
     const mia = await signedInOwner(app, MIA);
     const tomId = await idOf(prisma, TOM);
@@ -45,7 +45,7 @@ describe('My connections and requests pages', () => {
     expect(page.status).toBe(200);
     expect(page.text).toContain(`href="/owners/${miaId}">Mia</a>`);
     expect(page.text).toContain(`action="/owners/${miaId}/disconnect"`);
-    expect(page.text).toContain('href="/connections">Connections</a>');
+    expect(page.text).toMatch(/href="\/connections" aria-current="page">.*Connections<\/a>/);
   });
 
   it('lists sent requests with cancel buttons on the requests page', async () => {

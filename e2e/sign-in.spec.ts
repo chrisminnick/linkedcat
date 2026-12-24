@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openAccountMenu } from './support/owners.js';
 
 const owner = { email: `a8-${Date.now()}@example.com`, password: 'Whiskers9', name: 'Mia' };
 
@@ -28,6 +29,7 @@ test('A8: a signed-out visitor is sent to sign-in, then returned after signing i
   await expect(page).toHaveURL(/\/sign-in\?next=%2F$/);
   await signIn(page, owner.email, owner.password);
   await expect(page).toHaveURL(/\/$/);
+  await openAccountMenu(page);
   await expect(page.getByText(`Signed in as ${owner.name}`)).toBeVisible();
 });
 
@@ -46,6 +48,7 @@ test('A8: wrong password and unknown email get the same generic error', async ({
 test('A8: signing out ends the session', async ({ page }) => {
   await page.goto('/sign-in');
   await signIn(page, owner.email, owner.password);
+  await openAccountMenu(page);
   await expect(page.getByText(`Signed in as ${owner.name}`)).toBeVisible();
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page).toHaveURL(/\/sign-in$/);

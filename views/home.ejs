@@ -1,29 +1,87 @@
-<%- include('partials/head', { title: 'Home' }) %>
-<h1>LinkedCat</h1>
-<p>Signed in as <%= currentUser.displayName %></p>
+<%- include('partials/head', { title: 'Home', layout: 'home' }) %>
+<div class="home-main">
+  <section class="hero">
+    <div>
+      <h1 id="greeting" data-name="<%= currentUser.displayName.split(' ')[0] %>">Hello, <%= currentUser.displayName.split(' ')[0] %>.</h1>
+      <p>See what your cat community is up to.</p>
+    </div>
+    <div class="hero-cat">
+      <img src="<%= asset('img/cat-waving.webp') %>" alt="" width="480" height="552">
+      <svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 4 7 12M18 5 12 14M27 15 16 19"/></svg>
+    </div>
+  </section>
 
-<form method="post" action="/updates" class="compose" novalidate>
-  <%- include('partials/csrf') %>
-  <p>
-    <label for="text">Share an update about your cat</label>
-    <textarea id="text" name="text" rows="4" maxlength="4000"
+  <form method="post" action="/updates" class="compose card" novalidate>
+    <%- include('partials/csrf') %>
+    <h2><label for="text">Share an update</label></h2>
+    <textarea id="text" name="text" rows="3" maxlength="4000" placeholder="What’s your cat been up to?"
       <% if (error) { %>aria-invalid="true" aria-describedby="text-errors"<% } %>><%= draft %></textarea>
-    <small>Up to 2,000 characters.</small>
     <%- include('partials/field-errors', { id: 'text', messages: error ? [error] : [] }) %>
-  </p>
-  <button type="submit">Post update</button>
-</form>
+    <div class="compose-foot">
+      <small data-count-for="text" data-max="2000">Up to 2,000 characters.</small>
+      <button type="submit">Post</button>
+    </div>
+  </form>
 
-<h2>Your feed</h2>
-<% if (updates.length === 0 && page === 1) { %>
-  <p>Nothing here yet. Post an update, or connect with other owners to see theirs.</p>
-<% } else { %>
-  <% updates.forEach(function (update) { %>
-    <%- include('partials/update', { update: update }) %>
-  <% }) %>
-  <nav aria-label="Pages">
-    <% if (page > 1) { %><a href="/?page=<%= page - 1 %>">Newer updates</a><% } %>
-    <% if (hasNext) { %><a href="/?page=<%= page + 1 %>">Older updates</a><% } %>
-  </nav>
-<% } %>
+  <div class="feed-head">
+    <h2>Your feed</h2>
+    <span>Newest first</span>
+  </div>
+  <% if (updates.length === 0 && page === 1) { %>
+    <div class="empty card">
+      <img src="<%= asset('img/cat-sleeping.webp') %>" alt="" width="440" height="276">
+      <p>Nothing here yet. Post an update, or connect with other owners to see theirs.</p>
+      <a class="button secondary" href="/owners/search">Look for owners</a>
+    </div>
+  <% } else { %>
+    <% updates.forEach(function (update) { %>
+      <%- include('partials/update', { update: update }) %>
+    <% }) %>
+    <nav aria-label="Pages" class="pages">
+      <% if (page > 1) { %><a href="/?page=<%= page - 1 %>">Newer updates</a><% } %>
+      <% if (hasNext) { %><a href="/?page=<%= page + 1 %>">Older updates</a><% } %>
+    </nav>
+  <% } %>
+</div>
+
+<div class="home-side">
+  <% if (requests.length) { %>
+    <section class="card side-requests" aria-labelledby="requests-heading">
+      <h2 id="requests-heading">Connection requests</h2>
+      <% requests.slice(0, 3).forEach(function (r) { const place = shortLocation(r.requester.city, r.requester.state); %>
+        <div class="side-request">
+          <div class="person-row">
+            <%- include('partials/avatar', { person: r.requester, size: 'medium' }) %>
+            <div class="person">
+              <a class="owner-name" href="/owners/<%= r.requester.id %>"><%= r.requester.displayName %></a>
+              <% if (place) { %><span class="place-line"><%- include('partials/icon', { name: 'pin' }) %><%= place %></span><% } %>
+            </div>
+          </div>
+          <div class="answers"><%- include('partials/answer-buttons', { requestId: r.id, name: r.requester.displayName, returnTo: '/' }) %></div>
+        </div>
+      <% }) %>
+      <% if (requests.length > 3) { %><p><a class="arrow-link" href="/connections/requests">See all <%= requests.length %> requests<%- include('partials/icon', { name: 'arrow-right' }) %></a></p><% } %>
+    </section>
+  <% } %>
+  <section class="card" aria-labelledby="explore-heading">
+    <h2 id="explore-heading">Explore listings</h2>
+    <% const icons = { 'Pet services': 'paw', 'Pet products': 'bag', 'Pet questions': 'question' }; %>
+    <ul class="explore">
+      <% categories.forEach(function (c) { %>
+        <li><a href="/listings?category=<%= c.id %>"><%- include('partials/icon', { name: icons[c.name] || 'paw' }) %><span><%= c.name %></span><%- include('partials/icon', { name: 'chevron-right' }) %></a></li>
+      <% }) %>
+    </ul>
+    <% if (listing) { %>
+      <div class="side-listing">
+        <span class="icon-circle"><%- include('partials/icon', { name: 'calendar' }) %></span>
+        <div>
+          <strong><%= listing.name %></strong>
+          <span><%= [listing.topCategory, shortLocation(listing.city, listing.state)].filter(Boolean).join(' · ') %></span>
+          <a class="button secondary" href="/listings/<%= listing.id %>" aria-label="View listing: <%= listing.name %>">View listing</a>
+        </div>
+      </div>
+    <% } %>
+    <a class="arrow-link" href="/listings">Browse all listings<%- include('partials/icon', { name: 'arrow-right' }) %></a>
+  </section>
+</div>
 <%- include('partials/foot') %>

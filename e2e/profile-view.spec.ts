@@ -1,4 +1,5 @@
 import { expect, test, type Browser } from '@playwright/test';
+import { openAccountMenu } from './support/owners.js';
 
 const stamp = Date.now();
 const viewer = { email: `t08-viewer-${stamp}@example.com`, password: 'Whiskers9', name: 'Vic' };
@@ -15,7 +16,7 @@ async function signedInPage(browser: Browser, owner: typeof viewer) {
   await page.getByLabel('Email').fill(owner.email);
   await page.getByLabel('Password').fill(owner.password);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your feed' })).toBeVisible();
   return page;
 }
 
@@ -23,6 +24,7 @@ test("T08.1: an owner views another owner's profile; unknown ids are not found",
   browser,
 }) => {
   const sam = await signedInPage(browser, subject);
+  await openAccountMenu(sam);
   await sam.getByRole('link', { name: 'Edit profile' }).click();
   await sam.getByLabel('State').selectOption('ME');
   await sam.getByLabel('City').fill('Bangor');
