@@ -1,0 +1,43 @@
+<%- include('partials/head', { title: 'Listings' }) %>
+<h1>Listings</h1>
+<p><a href="/listings/new">Add a listing</a></p>
+
+<% const selectedId = filter && filter !== 'unknown' ? filter.id : null; %>
+<form method="get" action="/listings" class="filter">
+  <label for="category">Category</label>
+  <select id="category" name="category">
+    <option value="">All categories</option>
+    <% tree.forEach(function (top) { %>
+      <option value="<%= top.id %>"<%= top.id === selectedId ? ' selected' : '' %>><%= top.name %></option>
+      <% top.children.forEach(function (sub) { %>
+        <option value="<%= sub.id %>"<%= sub.id === selectedId ? ' selected' : '' %>><%= top.name %> › <%= sub.name %></option>
+      <% }) %>
+    <% }) %>
+  </select>
+  <button type="submit">Filter</button>
+  <% if (filter) { %><a href="/listings">Clear filter</a><% } %>
+</form>
+
+<% if (filter === 'unknown') { %>
+  <p>That category does not exist.</p>
+<% } else if (total === 0) { %>
+  <p><%= filter ? 'No listings in ' + filter.path + ' yet.' : 'No listings yet.' %></p>
+<% } else { %>
+  <p aria-live="polite"><%= total %> <%= total === 1 ? 'listing' : 'listings' %><%= filter ? ' in ' + filter.path : '' %></p>
+  <ul class="listing-results">
+    <% listings.forEach(function (l) { %>
+      <li>
+        <article class="listing-summary">
+          <h2 class="listing-name"><%= l.name %></h2>
+          <p class="listing-category"><%= l.category %></p>
+          <% if (l.location) { %><p class="listing-location"><%= l.location %></p><% } %>
+        </article>
+      </li>
+    <% }) %>
+  </ul>
+  <nav aria-label="Pages">
+    <% if (previousLink) { %><a href="<%= previousLink %>">Previous page</a><% } %>
+    <% if (nextLink) { %><a href="<%= nextLink %>">Next page</a><% } %>
+  </nav>
+<% } %>
+<%- include('partials/foot') %>

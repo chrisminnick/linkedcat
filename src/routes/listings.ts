@@ -9,7 +9,8 @@ import {
   canManage,
   formValues,
 } from '../listings/listings.js';
-import { parseId } from './params.js';
+import { pageNumber, parseId } from './params.js';
+import { browseListings, resolveCategoryFilter } from '../listings/browse.js';
 import type { ListingErrors, ListingInput } from '../listings/validation.js';
 import { US_STATES } from '../profiles/us-states.js';
 import { STATUS_PENDING } from '../updates/updates.js';
@@ -60,6 +61,25 @@ const NEW_FORM = { action: '/listings', heading: 'Add a listing', submitLabel: '
 export function listingRoutes(prisma: PrismaClient): Router {
   const router = Router();
 
+  router.get('/listings', async (req, res) => {
+    const filter = await resolveCategoryFilter(prisma, req.query.category);
+    const page = pageNumber(req.query.page);
+    const result = await browseListings(prisma, filter, page);
+    const pageLink = (n: number) =>
+      `/listings?${new URLSearchParams({
+        ...(filter && filter !== 'unknown' ? { category: String(filter.id) } : {}),
+        page: String(n),
+      }).toString()}`;
+    res.render('listings', {
+      ...result,
+      filter,
+      page,
+      tree: await categoryTree(prisma),
+      previousLink: page > 1 ? pageLink(page - 1) : null,
+      nextLink: result.hasNext ? pageLink(page + 1) : null,
+    });
+  });
+
   router.get('/listings/new', (_req, res) => renderListingForm(prisma, res, NEW_FORM));
 
   router.post('/listings', async (req, res) => {
@@ -77,7 +97,7 @@ export function listingRoutes(prisma: PrismaClient): Router {
       result.status === STATUS_PENDING
         ? 'Your listing is waiting for review before others can see it.'
         : 'Your listing has been created.';
-    res.redirect(303, '/listings/new');
+    res.redirect(303, '/listings');
   });
 
   const editForm = (id: number) => ({
@@ -132,7 +152,7 @@ export function listingRoutes(prisma: PrismaClient): Router {
       : ({ ok: false, reason: 'not-found' } as const);
     if (!result.ok) return result.reason === 'forbidden' ? forbidden(res) : notFound(res);
     req.session.flash = 'Your listing has been deleted.';
-    res.redirect(303, '/listings/new');
+    res.redirect(303, '/listings');
   });
 
   return router;
