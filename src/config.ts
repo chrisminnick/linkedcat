@@ -27,3 +27,16 @@ export function sessionSecret(): string {
   if (isProduction()) throw new Error('SESSION_SECRET must be set in production.');
   return DEV_SESSION_SECRET;
 }
+
+/**
+ * The code people need to sign up, or null when anyone may. Production has to
+ * choose, so a forgotten setting cannot open the site to everyone.
+ */
+export function inviteCode(): string | null {
+  const code = process.env.INVITE_CODE?.trim();
+  if (code) return code;
+  if (isProduction() && process.env.OPEN_SIGNUP !== 'true') {
+    throw new Error('Set INVITE_CODE, or OPEN_SIGNUP=true to let anyone sign up.');
+  }
+  return null;
+}

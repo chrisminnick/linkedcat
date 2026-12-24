@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import express, { type ErrorRequestHandler, type Express } from 'express';
 import helmet from 'helmet';
 import type { PrismaClient } from './generated/prisma/client.js';
-import { isProduction } from './config.js';
+import { inviteCode as configuredInviteCode, isProduction } from './config.js';
 import { csrfProtection } from './auth/csrf.js';
 import { PostgresPhotoStore, type PhotoStore } from './profiles/photo-store.js';
 import { parsePhotoUpload } from './profiles/photo-upload.js';
@@ -25,6 +25,8 @@ export interface AppDependencies {
   prisma: PrismaClient;
   /** Where profile photos are kept; defaults to the database. */
   photos?: PhotoStore;
+  /** Needed to sign up; null lets anyone. Defaults to INVITE_CODE. */
+  inviteCode?: string | null;
 }
 
 const viewsDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'views');
@@ -32,6 +34,7 @@ const viewsDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '
 export function createApp({
   prisma,
   photos = new PostgresPhotoStore(prisma),
+  inviteCode = configuredInviteCode(),
 }: AppDependencies): Express {
   const app = express();
   app.set('view engine', 'ejs');
@@ -60,7 +63,7 @@ export function createApp({
   });
 
   // Public: sign-up, sign-in, sign-out (decision N1).
-  app.use(registerRoutes(prisma));
+  app.use(registerRoutes(prisma, inviteCode));
   app.use(signInRoutes(prisma));
 
   // Everything below requires a signed-in owner.

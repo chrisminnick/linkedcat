@@ -1,8 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { databaseUrl, directDatabaseUrl } from '../../src/config.js';
+import { databaseUrl, directDatabaseUrl, inviteCode } from '../../src/config.js';
 
 beforeEach(() => {
-  for (const name of ['DATABASE_URL', 'DIRECT_DATABASE_URL', 'NODE_ENV']) vi.stubEnv(name, '');
+  for (const name of [
+    'DATABASE_URL',
+    'DIRECT_DATABASE_URL',
+    'NODE_ENV',
+    'INVITE_CODE',
+    'OPEN_SIGNUP',
+  ]) {
+    vi.stubEnv(name, '');
+  }
 });
 afterEach(() => vi.unstubAllEnvs());
 
@@ -22,5 +30,33 @@ describe('database settings', () => {
     vi.stubEnv('DIRECT_DATABASE_URL', 'postgresql://direct/app');
     expect(directDatabaseUrl()).toBe('postgresql://direct/app');
     expect(databaseUrl()).toBe('postgresql://pooled/app');
+  });
+});
+
+describe('sign-up settings', () => {
+  it('needs no invite code by default in development', () => {
+    expect(inviteCode()).toBeNull();
+  });
+
+  it('refuses to start in production with neither setting', () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    const message = 'Set INVITE_CODE, or OPEN_SIGNUP=true to let anyone sign up.';
+    expect(() => inviteCode()).toThrow(message);
+    vi.stubEnv('INVITE_CODE', '   ');
+    vi.stubEnv('OPEN_SIGNUP', 'yes');
+    expect(() => inviteCode()).toThrow(message);
+  });
+
+  it('allows open sign-up in production when asked to', () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('OPEN_SIGNUP', 'true');
+    expect(inviteCode()).toBeNull();
+  });
+
+  it('still requires the code when both are set', () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('OPEN_SIGNUP', 'true');
+    vi.stubEnv('INVITE_CODE', ' purr-2027 ');
+    expect(inviteCode()).toBe('purr-2027');
   });
 });
