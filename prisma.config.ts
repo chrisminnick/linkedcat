@@ -1,5 +1,5 @@
 import { defineConfig } from 'prisma/config';
-import { databaseUrl } from './src/config.js';
+import { directDatabaseUrl } from './src/config.js';
 
 export default defineConfig({
   schema: 'prisma/schema.prisma',
@@ -7,5 +7,5 @@ export default defineConfig({
     path: 'prisma/migrations',
     seed: 'tsx prisma/seed.ts',
   },
-  datasource: { url: databaseUrl() },
+  datasource: { url: directDatabaseUrl() },
 });

@@ -84,6 +84,20 @@ describe('A12: searching owners', () => {
     }
   });
 
+  it('finds accented names', async () => {
+    await owner('Élan');
+    const agent = await searcher();
+    const res = await agent.get(`/owners/search?q=${encodeURIComponent('Élan')}`);
+    expect(names(res.text)).toEqual(['Élan']);
+  });
+
+  it('sorts names by code point, whatever the database locale', async () => {
+    await owner('alma kit');
+    await owner('Zoe kit');
+    const agent = await searcher();
+    expect(names((await agent.get('/owners/search?q=kit')).text)).toEqual(['Zoe kit', 'alma kit']);
+  });
+
   it('shows only the form for an empty search', async () => {
     const agent = await searcher();
     for (const path of ['/owners/search', '/owners/search?q=%20%20']) {

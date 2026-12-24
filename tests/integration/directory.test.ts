@@ -93,6 +93,14 @@ describe('A13: owner directory', () => {
     expect(links(res.text, 'owner-name').map(([, name]) => name)).toEqual(['Alice', 'Ben']);
   });
 
+  it('opens a city with an accented name', async () => {
+    await owner('Fay', 'NM', 'ESPAÑOLA');
+    const agent = await viewer();
+    const res = await agent.get(`/directory/NM/${encodeURIComponent('ESPAÑOLA')}`);
+    expect(res.status).toBe(200);
+    expect(res.text).toContain('Fay');
+  });
+
   it('leaves out owners with no location (N3)', async () => {
     const agent = await viewer();
     const pages = await Promise.all(

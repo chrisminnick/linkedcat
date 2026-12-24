@@ -137,8 +137,9 @@ export async function deleteUpdate(
   const existing = await prisma.update.findUnique({ where: { id: updateId } });
   if (!existing) return { ok: false, reason: 'not-found' };
   if (existing.authorId !== authorId) return { ok: false, reason: 'forbidden' };
-  await prisma.update.delete({ where: { id: updateId } });
-  return { ok: true };
+  // A second click may already have deleted it.
+  const { count } = await prisma.update.deleteMany({ where: { id: updateId } });
+  return count > 0 ? { ok: true } : { ok: false, reason: 'not-found' };
 }
 
 export function findUpdate(prisma: PrismaClient, updateId: number) {

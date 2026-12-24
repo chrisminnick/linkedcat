@@ -1,4 +1,5 @@
 import type { PrismaClient } from '../generated/prisma/client.js';
+import { parseId } from '../ids.js';
 import { formatLocation } from '../profiles/format.js';
 import { canManage } from './listings.js';
 import { STATUS_PUBLISHED } from '../updates/updates.js';
@@ -21,7 +22,7 @@ export async function resolveCategoryFilter(
   raw: unknown,
 ): Promise<BrowseFilter['category']> {
   if (raw === undefined || raw === '') return null;
-  const id = typeof raw === 'string' && /^\d{1,15}$/.test(raw) ? Number(raw) : null;
+  const id = typeof raw === 'string' ? parseId(raw) : null;
   const category = id
     ? await prisma.category.findUnique({ where: { id }, include: { parent: true } })
     : null;

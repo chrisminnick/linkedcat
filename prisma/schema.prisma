@@ -6,7 +6,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
 }
 
 /// An owner account. displayName is also the profile's owner name (decision N2).
@@ -21,7 +21,7 @@ model User {
   /// US state code (e.g. "TX") and city; both set or both null (decision D3).
   state            String?
   city             String?
-  /// Stored photo file name under UPLOAD_DIR, e.g. "<32 hex>.jpg" (decision D3).
+  /// Name of the profile photo in Photo, e.g. "<32 hex>.jpg" (decision D3).
   photoFilename    String?
   createdAt        DateTime            @default(now())
   cats             Cat[]
@@ -33,13 +33,23 @@ model User {
   listings         Listing[]
 }
 
+/// Uploaded profile photos. Only src/profiles/photo-store.ts reads this table.
+model Photo {
+  filename  String   @id
+  bytes     Bytes
+  createdAt DateTime @default(now())
+}
+
 /// Server-side session data for express-session.
 model Session {
   sid       String   @id
   data      String
   expiresAt DateTime
+  /// The signed-in owner, so a password reset can end their sessions.
+  userId    Int?
 
   @@index([expiresAt])
+  @@index([userId])
 }
 
 /// One of an owner's cats, listed in the order added.

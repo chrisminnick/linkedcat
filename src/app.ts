@@ -3,11 +3,14 @@ import { fileURLToPath } from 'node:url';
 import express, { type ErrorRequestHandler, type Express } from 'express';
 import helmet from 'helmet';
 import type { PrismaClient } from './generated/prisma/client.js';
-import { uploadDir as defaultUploadDir } from './config.js';
+import { inviteCode as configuredInviteCode, isProduction } from './config.js';
 import { csrfProtection } from './auth/csrf.js';
+import { PostgresPhotoStore, type PhotoStore } from './profiles/photo-store.js';
 import { parsePhotoUpload } from './profiles/photo-upload.js';
 import { loadCurrentUser, requireSignIn } from './auth/guard.js';
+import { saveFlashBeforeRedirect } from './auth/save-flash.js';
 import { sessionMiddleware } from './auth/session.js';
+import { rejectNul } from './reject-nul.js';
 import { adminRoutes } from './routes/admin.js';
 import { directoryRoutes } from './routes/directory.js';
 import { connectionRoutes } from './routes/connections.js';
@@ -20,16 +23,24 @@ import { signInRoutes } from './routes/sign-in.js';
 
 export interface AppDependencies {
   prisma: PrismaClient;
-  /** Folder for uploaded photos; defaults to UPLOAD_DIR or ./uploads. */
-  uploadDir?: string;
+  /** Where profile photos are kept; defaults to the database. */
+  photos?: PhotoStore;
+  /** Needed to sign up; null lets anyone. Defaults to INVITE_CODE. */
+  inviteCode?: string | null;
 }
 
 const viewsDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'views');
 
-export function createApp({ prisma, uploadDir = defaultUploadDir() }: AppDependencies): Express {
+export function createApp({
+  prisma,
+  photos = new PostgresPhotoStore(prisma),
+  inviteCode = configuredInviteCode(),
+}: AppDependencies): Express {
   const app = express();
   app.set('view engine', 'ejs');
   app.set('views', viewsDir);
+  // The host's proxy handles HTTPS. Without this, secure session cookies are never sent.
+  if (isProduction()) app.set('trust proxy', 1);
   app.use(helmet());
 
   // Operational check; public and session-free.
@@ -39,10 +50,12 @@ export function createApp({ prisma, uploadDir = defaultUploadDir() }: AppDepende
 
   app.use(express.urlencoded({ extended: false, limit: '64kb' }));
   app.use(sessionMiddleware(prisma));
+  app.use(saveFlashBeforeRedirect);
   // The photo form is multipart; parse it first so the CSRF check can read its token.
   app.post('/profile/photo', parsePhotoUpload);
   app.use(csrfProtection);
   app.use(loadCurrentUser(prisma));
+  app.use(rejectNul);
   app.use((req, res, next) => {
     res.locals.flash = req.session.flash ?? null;
     delete req.session.flash;
@@ -50,13 +63,13 @@ export function createApp({ prisma, uploadDir = defaultUploadDir() }: AppDepende
   });
 
   // Public: sign-up, sign-in, sign-out (decision N1).
-  app.use(registerRoutes(prisma));
+  app.use(registerRoutes(prisma, inviteCode));
   app.use(signInRoutes(prisma));
 
   // Everything below requires a signed-in owner.
   app.use(requireSignIn);
   app.use(homeRoutes(prisma));
-  app.use(profileRoutes(prisma, uploadDir));
+  app.use(profileRoutes(prisma, photos));
   app.use(ownerRoutes(prisma));
   app.use(directoryRoutes(prisma));
   app.use(connectionRoutes(prisma));

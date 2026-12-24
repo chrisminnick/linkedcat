@@ -1,3 +1,4 @@
+import { parseId } from '../ids.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { checkSpam, type SpamOptions } from '../moderation/spam.js';
 import { STATUS_PENDING, STATUS_PUBLISHED } from '../updates/updates.js';
@@ -21,7 +22,7 @@ type Checked = { ok: true; value: ListingValue } | { ok: false; errors: ListingE
 async function checkInput(prisma: PrismaClient, input: ListingInput): Promise<Checked> {
   const result = validateListing(input);
   const errors: ListingErrors = result.ok ? {} : { ...result.errors };
-  const categoryId = /^\d+$/.test(input.categoryId) ? Number(input.categoryId) : null;
+  const categoryId = parseId(input.categoryId);
   if (
     categoryId &&
     !errors.categoryId &&
@@ -126,8 +127,9 @@ export async function deleteListing(
   const listing = await prisma.listing.findUnique({ where: { id } });
   if (!listing) return { ok: false, reason: 'not-found' };
   if (!canManage(listing, actor)) return { ok: false, reason: 'forbidden' };
-  await prisma.listing.delete({ where: { id } });
-  return { ok: true };
+  // A second click may already have deleted it.
+  const { count } = await prisma.listing.deleteMany({ where: { id } });
+  return count > 0 ? { ok: true } : { ok: false, reason: 'not-found' };
 }
 
 export function findListing(prisma: PrismaClient, id: number) {

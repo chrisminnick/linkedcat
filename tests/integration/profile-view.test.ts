@@ -1,6 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
+import { readFileSync } from 'node:fs';
 import request from 'supertest';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../../src/app.js';
@@ -10,8 +8,7 @@ import { registerOwnerViaForm, signIn, TOM, type OwnerCredentials } from '../hel
 import { resetDatabase } from '../helpers/reset-db.js';
 
 const prisma = createPrismaClient();
-const uploadDir = mkdtempSync(path.join(tmpdir(), 'linkedcat-view-'));
-const app = createApp({ prisma, uploadDir });
+const app = createApp({ prisma });
 const MIA: OwnerCredentials = {
   email: 'mia@example.com',
   password: 'Mittens12',
@@ -19,10 +16,7 @@ const MIA: OwnerCredentials = {
 };
 
 beforeEach(() => resetDatabase(prisma));
-afterAll(async () => {
-  await prisma.$disconnect();
-  rmSync(uploadDir, { recursive: true, force: true });
-});
+afterAll(() => prisma.$disconnect());
 
 async function signedIn(owner: OwnerCredentials) {
   const agent = await registerOwnerViaForm(app, owner);

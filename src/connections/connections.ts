@@ -7,6 +7,15 @@ export function pairOf(a: number, b: number): { userAId: number; userBId: number
   return a < b ? { userAId: a, userBId: b } : { userAId: b, userBId: a };
 }
 
+/**
+ * Makes other requests about this pair wait until the transaction ends.
+ * Without it, two owners approving each other's requests at once can deadlock.
+ */
+export async function lockPair(tx: Prisma.TransactionClient, a: number, b: number): Promise<void> {
+  const { userAId, userBId } = pairOf(a, b);
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(${userAId}::int, ${userBId}::int)`;
+}
+
 export async function areConnected(db: Db, a: number, b: number): Promise<boolean> {
   return (await db.connection.count({ where: pairOf(a, b) })) > 0;
 }
@@ -95,6 +104,7 @@ export async function sendRequest(
 
   try {
     return await prisma.$transaction(async (tx) => {
+      await lockPair(tx, requesterId, recipientId);
       if (await areConnected(tx, requesterId, recipientId)) {
         return { ok: false, reason: 'connected', recipientName } as const;
       }
@@ -137,6 +147,7 @@ export async function approveRequest(
         select: { requesterId: true, requester: { select: { displayName: true } } },
       });
       if (!req) return { ok: false } as const;
+      await lockPair(tx, req.requesterId, recipientId);
       const { count } = await tx.connectionRequest.deleteMany({
         where: { id: requestId, recipientId },
       });

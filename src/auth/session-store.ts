@@ -1,6 +1,8 @@
 import session from 'express-session';
 import type { PrismaClient } from '../generated/prisma/client.js';
 
+import './session-types.js';
+
 const DEFAULT_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 type Callback = (err?: unknown) => void;
 
@@ -28,8 +30,13 @@ export class PrismaSessionStore extends session.Store {
   override set(sid: string, sess: session.SessionData, cb?: Callback): void {
     const data = JSON.stringify(sess);
     const expiresAt = expiryOf(sess);
+    const userId = sess.userId ?? null;
     this.prisma.session
-      .upsert({ where: { sid }, create: { sid, data, expiresAt }, update: { data, expiresAt } })
+      .upsert({
+        where: { sid },
+        create: { sid, data, expiresAt, userId },
+        update: { data, expiresAt, userId },
+      })
       .then(() => this.prisma.session.deleteMany({ where: { expiresAt: { lte: new Date() } } }))
       .then(() => cb?.())
       .catch((err: unknown) => cb?.(err));

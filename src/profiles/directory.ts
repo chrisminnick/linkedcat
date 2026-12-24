@@ -44,10 +44,10 @@ export async function ownersInCity(
   page: number,
 ): Promise<{ cityName: string | null; owners: OwnerSearchResult[]; hasNext: boolean }> {
   const [match] = await prisma.$queryRaw<{ city: string | null }[]>`
-    SELECT MIN("city") AS city FROM "User" WHERE "state" = ${state} AND lower("city") = lower(${city})`;
+    SELECT MIN("city") AS city FROM "User" WHERE "state" = ${state} AND lower("city") = lower(${city}::text COLLATE "C")`;
   const ids = await prisma.$queryRaw<{ id: number | bigint }[]>`
     SELECT "id" FROM "User"
-    WHERE "state" = ${state} AND lower("city") = lower(${city})
+    WHERE "state" = ${state} AND lower("city") = lower(${city}::text COLLATE "C")
     ORDER BY "displayName", "id"
     LIMIT ${DIRECTORY_PAGE_SIZE + 1} OFFSET ${(page - 1) * DIRECTORY_PAGE_SIZE}`;
   const owners = await ownerSummaries(

@@ -1,13 +1,12 @@
 import { execSync } from 'node:child_process';
-import { rmSync } from 'node:fs';
-
-export const TEST_DATABASE_FILE = 'test.db';
+import { recreateDatabase, testDatabaseUrl } from './helpers/disposable-db.js';
 
 /** Recreates the test database from migrations before the test run. */
-export default function setup(): void {
-  rmSync(TEST_DATABASE_FILE, { force: true });
+export default async function setup(): Promise<void> {
+  const url = testDatabaseUrl();
+  await recreateDatabase(url);
   execSync('npx prisma migrate deploy', {
     stdio: 'inherit',
-    env: { ...process.env, DATABASE_URL: `file:./${TEST_DATABASE_FILE}` },
+    env: { ...process.env, DATABASE_URL: url, DIRECT_DATABASE_URL: url },
   });
 }

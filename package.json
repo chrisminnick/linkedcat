@@ -21,18 +21,21 @@
     "db:migrate:new": "prisma migrate dev --create-only",
     "db:seed": "prisma db seed",
     "db:setup": "npm run db:migrate && npm run db:seed",
-    "e2e:server": "node -e \"for (const f of ['e2e.db', 'e2e-uploads']) require('fs').rmSync(f, { recursive: true, force: true })\" && prisma migrate deploy && prisma db seed && tsx src/server.ts",
-    "admin:create": "tsx scripts/admin-create.ts"
+    "e2e:server": "tsx scripts/e2e-db.ts && prisma migrate deploy && prisma db seed && tsx src/server.ts",
+    "admin:create": "tsx scripts/admin-create.ts",
+    "password:reset": "tsx scripts/password-reset.ts"
   },
   "dependencies": {
-    "@prisma/adapter-better-sqlite3": "7.10.1",
+    "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "argon2": "^0.45.3",
     "ejs": "^7.0.2",
     "express": "^5.3.0",
     "express-session": "^1.19.0",
     "helmet": "^9.0.0",
-    "multer": "^2.5.0"
+    "multer": "^2.5.0",
+    "prisma": "7.10.1",
+    "tsx": "^4.23.16"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -42,14 +45,14 @@
     "@types/express-session": "^1.19.0",
     "@types/multer": "^2.3.0",
     "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
     "@types/supertest": "^7.2.1",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "globals": "^17.15.1",
+    "pg": "^8.23.1",
     "prettier": "^3.10.3",
-    "prisma": "7.10.1",
     "supertest": "^7.3.2",
-    "tsx": "^4.23.16",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.77.0",
     "vitest": "^5.1.2"
