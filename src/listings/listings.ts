@@ -127,8 +127,9 @@ export async function deleteListing(
   const listing = await prisma.listing.findUnique({ where: { id } });
   if (!listing) return { ok: false, reason: 'not-found' };
   if (!canManage(listing, actor)) return { ok: false, reason: 'forbidden' };
-  await prisma.listing.delete({ where: { id } });
-  return { ok: true };
+  // A second click may already have deleted it.
+  const { count } = await prisma.listing.deleteMany({ where: { id } });
+  return count > 0 ? { ok: true } : { ok: false, reason: 'not-found' };
 }
 
 export function findListing(prisma: PrismaClient, id: number) {

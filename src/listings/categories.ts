@@ -160,6 +160,7 @@ export async function deleteCategory(prisma: PrismaClient, id: number): Promise<
       error: `“${category.name}” still has listings. Move or delete them before deleting it.`,
     };
   }
-  await prisma.category.delete({ where: { id } });
-  return { ok: true, name: category.name };
+  // A second click may already have deleted it.
+  const { count } = await prisma.category.deleteMany({ where: { id } });
+  return count > 0 ? { ok: true, name: category.name } : { ok: false, reason: 'not-found' };
 }

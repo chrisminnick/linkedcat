@@ -79,6 +79,7 @@ describe('the password:reset command', () => {
     const { status, stdout } = run(NEW_PASSWORD);
     expect(status).toBe(0);
     expect(stdout).toContain('Password reset for tom@example.com.');
+    expect(stdout).toContain('Using the database at localhost.');
     expect(await isSignedIn(await signedInAgain(app, { ...TOM, password: NEW_PASSWORD }))).toBe(
       true,
     );

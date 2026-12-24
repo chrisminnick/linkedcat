@@ -1,7 +1,7 @@
 # Postgres for local development and tests. The hosted site uses Neon instead.
 services:
   db:
-    image: postgres:17
+    image: postgres:18
     environment:
       POSTGRES_USER: linkedcat
       POSTGRES_PASSWORD: linkedcat
@@ -9,7 +9,7 @@ services:
     ports:
       - '127.0.0.1:5432:5432'
     volumes:
-      - db-data:/var/lib/postgresql/data
+      - pg18-data:/var/lib/postgresql
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U linkedcat -d linkedcat_dev']
       interval: 2s
@@ -17,4 +17,4 @@ services:
       retries: 20
 
 volumes:
-  db-data:
+  pg18-data:

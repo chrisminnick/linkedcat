@@ -69,7 +69,7 @@ database, a session secret, and either an invite code or `OPEN_SIGNUP=true`.
 
 ## Database
 
-Postgres 17 through Prisma 7. `docker compose up -d --wait` starts a local one;
+Postgres 18 through Prisma 7. `docker compose up -d --wait` starts a local one;
 its data is kept between restarts.
 
 ```sh
@@ -146,14 +146,15 @@ the GitHub checks pass, and the container applies pending migrations as it start
 
 ### First-time setup
 
-1. **Neon:** create a Postgres 17 project in AWS US West (Oregon). Copy both
+1. **Neon:** create a Postgres 18 project in AWS US West (Oregon). Copy both
    connection strings: pooled (its host contains `-pooler`) and direct.
 2. **Render:** create a Blueprint from this repository. Enter the pooled string as
    `DATABASE_URL`, the direct one as `DIRECT_DATABASE_URL`, and choose an
    `INVITE_CODE`. Render generates `SESSION_SECRET`.
 3. **Categories and first admin:** once the first deploy is live, run these on your
    computer. Render's free plan has no shell. The first line waits for you to paste
-   the direct string, and keeps it out of your shell history.
+   the direct string, and keeps it out of your shell history. Each command prints
+   the server it is using: check that it is Neon, not `localhost`.
 
    ```sh
    read -rs DATABASE_URL && export DATABASE_URL
@@ -164,19 +165,24 @@ the GitHub checks pass, and the container applies pending migrations as it start
 
 4. Send testers the address and the invite code.
 
-Use the same `read` line before `password:reset` to reset a tester's password.
+To reset a tester's password, use the same `read` line, then `password:reset`, then
+`unset DATABASE_URL`. Don't skip the `unset`: until you do, every command in that
+terminal uses the live database.
 
 ### Good to know
 
 - After 15 idle minutes the site sleeps, and the next visit takes about a minute.
 - The free service is small, so signing in and signing up can feel slow.
 - Neon's free plan holds 1 GB, or about 200 photos at the 5 MB maximum.
+- Neon's free plan also allows 5 GB of data transfer a month, then pauses the
+  database, and the site with it, until the next month. Viewing photos uses most of it.
 - To stop new sign-ups with an old code, change `INVITE_CODE` in Render.
 - There are no automatic backups. Take one before risky changes, with the direct
-  string in `DATABASE_URL`:
+  string in `DATABASE_URL`. The file holds everyone's data, so keep it out of this
+  folder:
 
   ```sh
-  docker run --rm -e DATABASE_URL postgres:17 sh -c 'pg_dump "$DATABASE_URL"' > backup.sql
+  docker run --rm -e DATABASE_URL postgres:18 sh -c 'pg_dump "$DATABASE_URL"' > ~/linkedcat-backup.sql
   ```
 
 - Before opening sign-up to everyone, add rate limiting, email verification and

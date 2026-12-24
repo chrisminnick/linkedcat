@@ -8,6 +8,7 @@
  */
 import { parseArgs } from 'node:util';
 import { createAdmin } from '../src/accounts/admin.js';
+import { databaseHost } from '../src/config.js';
 import { createPrismaClient } from '../src/db.js';
 
 const { values } = parseArgs({
@@ -18,6 +19,7 @@ const { values } = parseArgs({
   },
 });
 
+console.log(`Using the database at ${databaseHost()}.`);
 const prisma = createPrismaClient();
 try {
   const result = await createAdmin(prisma, {

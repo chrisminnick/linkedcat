@@ -8,10 +8,12 @@
  */
 import { parseArgs } from 'node:util';
 import { resetPassword } from '../src/accounts/password-reset.js';
+import { databaseHost } from '../src/config.js';
 import { createPrismaClient } from '../src/db.js';
 
 const { values } = parseArgs({ options: { email: { type: 'string' } } });
 
+console.log(`Using the database at ${databaseHost()}.`);
 const prisma = createPrismaClient();
 try {
   const result = await resetPassword(prisma, {

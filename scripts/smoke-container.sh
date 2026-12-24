@@ -24,7 +24,7 @@ fail() {
 docker network create "$id" >/dev/null
 docker run -d --name "$id-db" --network "$id" \
   -e POSTGRES_USER=linkedcat -e POSTGRES_PASSWORD=linkedcat -e POSTGRES_DB=linkedcat \
-  postgres:17 >/dev/null
+  postgres:18 >/dev/null
 # Asking over TCP skips the temporary server Postgres runs while it sets itself up.
 for _ in $(seq 60); do
   docker exec "$id-db" pg_isready -q -h 127.0.0.1 -U linkedcat && break

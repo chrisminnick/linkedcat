@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { databaseUrl, directDatabaseUrl, inviteCode } from '../../src/config.js';
+import { databaseHost, databaseUrl, directDatabaseUrl, inviteCode } from '../../src/config.js';
 
 beforeEach(() => {
   for (const name of [
@@ -30,6 +30,16 @@ describe('database settings', () => {
     vi.stubEnv('DIRECT_DATABASE_URL', 'postgresql://direct/app');
     expect(directDatabaseUrl()).toBe('postgresql://direct/app');
     expect(databaseUrl()).toBe('postgresql://pooled/app');
+  });
+});
+
+describe('databaseHost', () => {
+  it('names the server without revealing the password', () => {
+    expect(databaseHost()).toBe('localhost');
+    vi.stubEnv('DATABASE_URL', 'postgresql://owner:s3cret@ep-x.us-west-2.aws.neon.tech/app');
+    expect(databaseHost()).toBe('ep-x.us-west-2.aws.neon.tech');
+    vi.stubEnv('DATABASE_URL', 'owner:s3cret, pasted wrongly');
+    expect(databaseHost()).toBe('an unrecognized address');
   });
 });
 

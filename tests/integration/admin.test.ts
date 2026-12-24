@@ -85,6 +85,7 @@ describe('A9: admin bootstrap', () => {
       { env: { ...process.env, ADMIN_PASSWORD: ADA.password }, encoding: 'utf8' },
     );
     expect(out).toContain(`Created admin ${ADA.email}`);
+    expect(out).toContain('Using the database at localhost.');
     const agent = request.agent(app);
     await signIn(agent, ADA);
     expect((await agent.get('/admin/owners')).status).toBe(200);

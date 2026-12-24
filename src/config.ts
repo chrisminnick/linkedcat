@@ -13,6 +13,12 @@ export function databaseUrl(): string {
   return DEFAULT_DATABASE_URL;
 }
 
+/** The database's server, for messages. Never includes the password. */
+export function databaseHost(): string {
+  const url = databaseUrl();
+  return (URL.canParse(url) && new URL(url).hostname) || 'an unrecognized address';
+}
+
 /** For migrations, which cannot go through a connection pooler. */
 export function directDatabaseUrl(): string {
   return process.env.DIRECT_DATABASE_URL || databaseUrl();

@@ -6,14 +6,14 @@
 
 **Architecture:** Postgres replaces SQLite in every environment through `@prisma/adapter-pg`. Photos move into Postgres behind a `PhotoStore` interface, so the container keeps nothing on disk. GitHub Actions gates automatic Render deploys.
 
-**Tech Stack:** Node 24, Express 5, EJS, Prisma 7.10.1, Postgres 17, Vitest, Playwright, Docker, GitHub Actions, Render, Neon.
+**Tech Stack:** Node 24, Express 5, EJS, Prisma 7.10.1, Postgres 18, Vitest, Playwright, Docker, GitHub Actions, Render, Neon.
 
 **Spec:** `docs/superpowers/specs/2026-12-24-beta-hosting-design.md`
 
 ## Global Constraints
 
 - Prisma packages are pinned at exactly `7.10.1`, including `@prisma/adapter-pg`.
-- Postgres major version is 17 locally, in CI and on Neon.
+- Postgres major version is 18 locally, in CI and on Neon. (Planned as 17; changed on 2026-12-24 to match the Neon project.)
 - The repository is public: no secrets in any committed file.
 - Never read or edit `.env*` files; the user's settings forbid it. Task 9 gives the user the text to paste.
 - Domain functions take `prisma` first and return `{ ok: false, ... }` for expected failures (`CLAUDE.md`).
@@ -71,7 +71,7 @@
 
 Database URLs are `postgresql://linkedcat:linkedcat@localhost:5432/` followed by `linkedcat_dev`, `linkedcat_test` or `linkedcat_e2e`. `TEST_DATABASE_URL` and `E2E_DATABASE_URL` override the last two.
 
-- [ ] **Step 1: Add local Postgres.** `compose.yaml` has one `db` service: image `postgres:17`, user, password `linkedcat`, database `linkedcat_dev`, port `127.0.0.1:5432:5432`, a named volume, and a `pg_isready` health check. Run `docker compose up -d --wait`. Expected: `db` is healthy.
+- [ ] **Step 1: Add local Postgres.** `compose.yaml` has one `db` service: image `postgres:18`, user, password `linkedcat`, database `linkedcat_dev`, port `127.0.0.1:5432:5432`, a named volume, and a `pg_isready` health check. Run `docker compose up -d --wait`. Expected: `db` is healthy.
 
 - [ ] **Step 2: Write the failing unit tests** (use `vi.stubEnv`).
 
@@ -360,7 +360,7 @@ it('exits 1 and explains when NEW_PASSWORD is missing'); // stderr has 'Enter a 
 - Create: `Dockerfile`, `.dockerignore`, `scripts/smoke-container.sh`, `.github/workflows/ci.yml`, `render.yaml`
 - Modify: `package.json` (move `tsx` and `prisma` to `dependencies`)
 
-- [ ] **Step 1: Write the smoke test.** `scripts/smoke-container.sh <image>` creates its own Docker network and `postgres:17` container, and removes both on exit. It runs the image with production settings and `INVITE_CODE=smoke`, then requires all of these:
+- [ ] **Step 1: Write the smoke test.** `scripts/smoke-container.sh <image>` creates its own Docker network and `postgres:18` container, and removes both on exit. It runs the image with production settings and `INVITE_CODE=smoke`, then requires all of these:
   - `/health` returns 200 within 60 seconds.
   - `/register` with `X-Forwarded-Proto: https` contains `name="inviteCode"` and sets a `Secure` cookie.
   - The process does not run as root (`id -u` is not 0).
@@ -379,7 +379,7 @@ CMD ["sh", "-c", "node_modules/.bin/prisma migrate deploy && exec node --import 
 
 - [ ] **Step 4: Verify.** `docker build -t linkedcat:local . && bash scripts/smoke-container.sh linkedcat:local`. Expected: every check passes.
 
-- [ ] **Step 5: Add CI.** `ci.yml` runs on pull requests and pushes to `main`, with `permissions: contents: read`. Job `test` uses a `postgres:17` service with the `linkedcat` user and password, Node 24, then `npm ci`, lint, typecheck, `npm test`, Playwright's Chromium with `--with-deps`, and `npm run e2e`. Job `image` builds the image and runs the smoke test. Use `actions/checkout@v5` and `actions/setup-node@v5`.
+- [ ] **Step 5: Add CI.** `ci.yml` runs on pull requests and pushes to `main`, with `permissions: contents: read`. Job `test` uses a `postgres:18` service with the `linkedcat` user and password, Node 24, then `npm ci`, lint, typecheck, `npm test`, Playwright's Chromium with `--with-deps`, and `npm run e2e`. Job `image` builds the image and runs the smoke test. Use `actions/checkout@v5` and `actions/setup-node@v5`.
 
 - [ ] **Step 6: Add `render.yaml`:**
 
@@ -439,7 +439,7 @@ OPEN_SIGNUP=""
 Secrets stay with the user: they enter them in dashboards and their own terminal, not in chat.
 
 - [ ] **Step 1:** With the user's go-ahead, push `beta-hosting` and open a pull request. Expected: both CI jobs pass.
-- [ ] **Step 2 (user):** Create a Neon project: Postgres 17, AWS `us-west-2`. Copy the pooled and direct addresses.
+- [ ] **Step 2 (user):** Create a Neon project: Postgres 18, AWS `us-west-2`. Copy the pooled and direct addresses.
 - [ ] **Step 3 (user):** Merge the pull request, then create a Render Blueprint from the repository. Enter the pooled address as `DATABASE_URL`, the direct one as `DIRECT_DATABASE_URL`, and an invite code. Expected: the deploy goes live and `/health` responds.
 - [ ] **Step 4 (user):** In a terminal with both variables set to the direct address, run `npm run db:seed`, then `admin:create`. Close that terminal afterwards.
 - [ ] **Step 5: Check the live site.** Sign-up without the code is refused. With it, sign up, sign in, upload a photo and post an update. Redeploy from the Render dashboard; the session, photo and post are all still there.

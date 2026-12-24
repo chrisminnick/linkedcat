@@ -3,6 +3,11 @@ playwright-report/
 test-results/
 coverage/
 .env
+.env.*
+!.env.example
+# Database backups hold people's data. Migrations are in prisma/, so they are unaffected.
+/*.sql
+*.dump
 *.db
 *.db-journal
 *.db-wal
