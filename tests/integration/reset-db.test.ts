@@ -8,7 +8,7 @@ const prisma = createPrismaClient();
 
 beforeAll(async () => {
   await prisma.$executeRawUnsafe(
-    'CREATE TABLE IF NOT EXISTS reset_probe (id INTEGER PRIMARY KEY, label TEXT)',
+    'CREATE TABLE IF NOT EXISTS reset_probe (id SERIAL PRIMARY KEY, label TEXT)',
   );
 });
 

@@ -1,12 +1,21 @@
 /** Runtime settings, read from the environment with local defaults. */
-export const DEFAULT_DATABASE_URL = 'file:./dev.db';
-
-export function databaseUrl(): string {
-  return process.env.DATABASE_URL ?? DEFAULT_DATABASE_URL;
-}
+export const DEFAULT_DATABASE_URL = 'postgresql://linkedcat:linkedcat@localhost:5432/linkedcat_dev';
 
 export function isProduction(): boolean {
   return process.env.NODE_ENV === 'production';
+}
+
+/** The app's database connection. On Neon this is the pooled address. */
+export function databaseUrl(): string {
+  const url = process.env.DATABASE_URL;
+  if (url) return url;
+  if (isProduction()) throw new Error('DATABASE_URL must be set in production.');
+  return DEFAULT_DATABASE_URL;
+}
+
+/** For migrations, which cannot go through a connection pooler. */
+export function directDatabaseUrl(): string {
+  return process.env.DIRECT_DATABASE_URL || databaseUrl();
 }
 
 const DEV_SESSION_SECRET = 'linkedcat-development-only-secret';

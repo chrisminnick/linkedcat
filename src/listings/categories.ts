@@ -81,7 +81,7 @@ function validName(raw: string): { ok: true; name: string } | { ok: false; error
   return { ok: true, name };
 }
 
-/** Names are unique among siblings, ignoring case (SQLite's unique index allows repeated NULL parents). */
+/** Names are unique among siblings, ignoring case (the unique index allows repeated NULL parents). */
 async function siblingNamed(
   prisma: PrismaClient,
   parentId: number | null,

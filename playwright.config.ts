@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { e2eDatabaseUrl } from './tests/helpers/disposable-db.js';
 
 const port = Number(process.env.E2E_PORT ?? 3100);
 
@@ -16,7 +17,14 @@ export default defineConfig({
   webServer: {
     command: 'npm run e2e:server',
     url: `http://localhost:${port}/health`,
-    env: { PORT: String(port), DATABASE_URL: 'file:./e2e.db', UPLOAD_DIR: 'e2e-uploads' },
+    // Both URLs are set so a hosted address in the shell is never used.
+    env: {
+      PORT: String(port),
+      DATABASE_URL: e2eDatabaseUrl(),
+      DIRECT_DATABASE_URL: e2eDatabaseUrl(),
+      INVITE_CODE: '',
+      UPLOAD_DIR: 'e2e-uploads',
+    },
     reuseExistingServer: false,
     timeout: 30_000,
   },

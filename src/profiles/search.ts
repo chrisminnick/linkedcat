@@ -23,25 +23,27 @@ export interface OwnerSearchResult {
 
 /**
  * Decision D4: finds owners whose owner name, cat name or city contains the
- * query, or whose state matches it. Uses instr() rather than LIKE so % and _
- * are ordinary characters. SQLite lower() folds ASCII letters only.
+ * query, or whose state matches it. Uses strpos() rather than LIKE so % and _
+ * are ordinary characters. The name columns and the query both use the "C"
+ * collation, where lower() folds ASCII letters only.
  */
 export async function searchOwners(
   prisma: PrismaClient,
   query: string,
   page: number,
 ): Promise<{ owners: OwnerSearchResult[]; hasNext: boolean }> {
-  const q = query.trim().toLowerCase();
+  const q = query.trim();
   const states = matchingStateCodes(q);
+  const needle = Prisma.sql`lower(${q}::text COLLATE "C")`;
   const stateClause = states.length
     ? Prisma.sql`OR u."state" IN (${Prisma.join(states)})`
     : Prisma.empty;
   const ids = await prisma.$queryRaw<{ id: number | bigint }[]>`
     SELECT u."id" FROM "User" u
-    WHERE instr(lower(u."displayName"), ${q}) > 0
-       OR instr(lower(coalesce(u."city", '')), ${q}) > 0
+    WHERE strpos(lower(u."displayName"), ${needle}) > 0
+       OR strpos(lower(coalesce(u."city", '')), ${needle}) > 0
        OR EXISTS (
-         SELECT 1 FROM "Cat" c WHERE c."ownerId" = u."id" AND instr(lower(c."name"), ${q}) > 0
+         SELECT 1 FROM "Cat" c WHERE c."ownerId" = u."id" AND strpos(lower(c."name"), ${needle}) > 0
        )
        ${stateClause}
     ORDER BY u."displayName", u."id"

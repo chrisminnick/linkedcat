@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { expect, test, type Page } from '@playwright/test';
+import { e2eDatabaseUrl } from '../tests/helpers/disposable-db.js';
 
 const stamp = Date.now();
 const admin = { email: `a9-admin-${stamp}@example.com`, password: 'Admin1234', name: 'Ada' };
@@ -20,12 +21,12 @@ async function signIn(page: Page, email: string, password: string) {
 test.describe.configure({ mode: 'serial' });
 
 test.beforeAll(async ({ browser }) => {
-  // The e2e server and this command share e2e.db.
+  // The e2e server and this command share the e2e database.
   const out = execFileSync(
     'npx',
     ['tsx', 'scripts/admin-create.ts', '--email', admin.email, '--name', admin.name],
     {
-      env: { ...process.env, DATABASE_URL: 'file:./e2e.db', ADMIN_PASSWORD: admin.password },
+      env: { ...process.env, DATABASE_URL: e2eDatabaseUrl(), ADMIN_PASSWORD: admin.password },
       encoding: 'utf8',
     },
   );

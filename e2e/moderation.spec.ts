@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { expect, test } from '@playwright/test';
+import { e2eDatabaseUrl } from '../tests/helpers/disposable-db.js';
 import { newOwner, registeredPage, signIn } from './support/owners.js';
 
 test('A26: held content is pending for its author, hidden from others, and approved or rejected by an admin', async ({
@@ -34,7 +35,7 @@ test('A26: held content is pending for its author, hidden from others, and appro
     'npx',
     ['tsx', 'scripts/admin-create.ts', '--email', admin.email, '--name', admin.name],
     {
-      env: { ...process.env, DATABASE_URL: 'file:./e2e.db', ADMIN_PASSWORD: admin.password },
+      env: { ...process.env, DATABASE_URL: e2eDatabaseUrl(), ADMIN_PASSWORD: admin.password },
     },
   );
   const adminPage = await (await browser.newContext()).newPage();

@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { expect, test } from '@playwright/test';
+import { e2eDatabaseUrl } from '../tests/helpers/disposable-db.js';
 import { newOwner, registeredPage, signIn } from './support/owners.js';
 
 test('A22: an admin adds, renames and deletes categories; non-empty ones are kept; owners are forbidden', async ({
@@ -10,7 +11,7 @@ test('A22: an admin adds, renames and deletes categories; non-empty ones are kep
     'npx',
     ['tsx', 'scripts/admin-create.ts', '--email', admin.email, '--name', admin.name],
     {
-      env: { ...process.env, DATABASE_URL: 'file:./e2e.db', ADMIN_PASSWORD: admin.password },
+      env: { ...process.env, DATABASE_URL: e2eDatabaseUrl(), ADMIN_PASSWORD: admin.password },
     },
   );
   const page = await (await browser.newContext()).newPage();

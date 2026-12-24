@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { expect, test, type Page } from '@playwright/test';
+import { e2eDatabaseUrl } from '../tests/helpers/disposable-db.js';
 import { newOwner, registeredPage, signIn } from './support/owners.js';
 
 async function createListing(page: Page, name: string) {
@@ -58,7 +59,7 @@ test('A24: the owner edits and deletes their listing; an admin edits another own
     'npx',
     ['tsx', 'scripts/admin-create.ts', '--email', admin.email, '--name', admin.name],
     {
-      env: { ...process.env, DATABASE_URL: 'file:./e2e.db', ADMIN_PASSWORD: admin.password },
+      env: { ...process.env, DATABASE_URL: e2eDatabaseUrl(), ADMIN_PASSWORD: admin.password },
     },
   );
   const adminPage = await (await browser.newContext()).newPage();
