@@ -45,8 +45,11 @@ model Session {
   sid       String   @id
   data      String
   expiresAt DateTime
+  /// The signed-in owner, so a password reset can end their sessions.
+  userId    Int?
 
   @@index([expiresAt])
+  @@index([userId])
 }
 
 /// One of an owner's cats, listed in the order added.

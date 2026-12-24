@@ -22,7 +22,8 @@
     "db:seed": "prisma db seed",
     "db:setup": "npm run db:migrate && npm run db:seed",
     "e2e:server": "tsx scripts/e2e-db.ts && prisma migrate deploy && prisma db seed && tsx src/server.ts",
-    "admin:create": "tsx scripts/admin-create.ts"
+    "admin:create": "tsx scripts/admin-create.ts",
+    "password:reset": "tsx scripts/password-reset.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
