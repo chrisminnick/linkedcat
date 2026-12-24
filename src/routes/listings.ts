@@ -10,7 +10,7 @@ import {
   formValues,
 } from '../listings/listings.js';
 import { pageNumber, parseId } from './params.js';
-import { browseListings, resolveCategoryFilter } from '../listings/browse.js';
+import { browseListings, listingDetails, resolveCategoryFilter } from '../listings/browse.js';
 import type { ListingErrors, ListingInput } from '../listings/validation.js';
 import { US_STATES } from '../profiles/us-states.js';
 import { STATUS_PENDING } from '../updates/updates.js';
@@ -142,7 +142,7 @@ export function listingRoutes(prisma: PrismaClient): Router {
       result.status === STATUS_PENDING
         ? 'Your listing is waiting for review before others can see it.'
         : 'Your listing has been saved.';
-    res.redirect(303, `/listings/${id}/edit`);
+    res.redirect(303, `/listings/${id}`);
   });
 
   router.post('/listings/:id/delete', async (req, res) => {
@@ -153,6 +153,14 @@ export function listingRoutes(prisma: PrismaClient): Router {
     if (!result.ok) return result.reason === 'forbidden' ? forbidden(res) : notFound(res);
     req.session.flash = 'Your listing has been deleted.';
     res.redirect(303, '/listings');
+  });
+
+  // After /listings/new and the edit routes, so "new" never reaches it.
+  router.get('/listings/:id', async (req, res) => {
+    const id = parseId(req.params.id);
+    const listing = id ? await listingDetails(prisma, id, res.locals.currentUser as User) : null;
+    if (!listing) return notFound(res);
+    res.render('listing', { listing });
   });
 
   return router;

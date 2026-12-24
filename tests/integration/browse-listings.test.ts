@@ -40,7 +40,9 @@ async function listing(
 }
 
 const names = (html: string) =>
-  [...html.matchAll(/<h2 class="listing-name">([^<]*)<\/h2>/g)].map((m) => m[1]);
+  [...html.matchAll(/<h2 class="listing-name"><a href="\/listings\/\d+">([^<]*)<\/a><\/h2>/g)].map(
+    (m) => m[1],
+  );
 
 async function setup() {
   const tom = await signedInOwner(app, TOM);
@@ -65,10 +67,10 @@ describe('A3 (filter part): listing results', () => {
       'Paws Vet',
     ]);
     expect(page.text).toMatch(
-      /Paws Vet<\/h2>[\s\S]*?Pet services › Veterinary care[\s\S]*?Boulder, Colorado/,
+      /Paws Vet<\/a><\/h2>[\s\S]*?Pet services › Veterinary care[\s\S]*?Boulder, Colorado/,
     );
     expect(page.text).toMatch(
-      /Services general<\/h2>[\s\S]*?<p class="listing-category">Pet services<\/p>/,
+      /Services general<\/a><\/h2>[\s\S]*?<p class="listing-category">Pet services<\/p>/,
     );
     expect(page.text).not.toContain('Held casino');
   });

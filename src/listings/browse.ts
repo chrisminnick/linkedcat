@@ -1,5 +1,6 @@
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { formatLocation } from '../profiles/format.js';
+import { canManage } from './listings.js';
 import { STATUS_PUBLISHED } from '../updates/updates.js';
 
 export const LISTINGS_PAGE_SIZE = 20;
@@ -61,5 +62,39 @@ export async function browseListings(
     })),
     total,
     hasNext: rows.length > LISTINGS_PAGE_SIZE,
+  };
+}
+
+/**
+ * A listing's details (A25). A held listing is shown only to its author and
+ * admins; for anyone else it is "not found", the same as a missing one.
+ */
+export async function listingDetails(
+  prisma: PrismaClient,
+  id: number,
+  viewer: { id: number; role: string },
+) {
+  const listing = await prisma.listing.findUnique({
+    where: { id },
+    include: {
+      category: { include: { parent: true } },
+      owner: { select: { id: true, displayName: true } },
+    },
+  });
+  if (!listing) return null;
+  const manageable = canManage(listing, viewer);
+  if (listing.status !== STATUS_PUBLISHED && !manageable) return null;
+  return {
+    id: listing.id,
+    name: listing.name,
+    description: listing.description,
+    categoryId: listing.categoryId,
+    category: categoryPath(listing.category),
+    location: formatLocation(listing.city, listing.state),
+    url: listing.url,
+    owner: listing.owner,
+    pending: listing.status !== STATUS_PUBLISHED,
+    createdAt: listing.createdAt,
+    manageable,
   };
 }

@@ -28,7 +28,7 @@
     <% listings.forEach(function (l) { %>
       <li>
         <article class="listing-summary">
-          <h2 class="listing-name"><%= l.name %></h2>
+          <h2 class="listing-name"><a href="/listings/<%= l.id %>"><%= l.name %></a></h2>
           <p class="listing-category"><%= l.category %></p>
           <% if (l.location) { %><p class="listing-location"><%= l.location %></p><% } %>
         </article>
