@@ -1,3 +1,4 @@
+import { parseId } from '../ids.js';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { checkSpam, type SpamOptions } from '../moderation/spam.js';
 import { STATUS_PENDING, STATUS_PUBLISHED } from '../updates/updates.js';
@@ -21,7 +22,7 @@ type Checked = { ok: true; value: ListingValue } | { ok: false; errors: ListingE
 async function checkInput(prisma: PrismaClient, input: ListingInput): Promise<Checked> {
   const result = validateListing(input);
   const errors: ListingErrors = result.ok ? {} : { ...result.errors };
-  const categoryId = /^\d+$/.test(input.categoryId) ? Number(input.categoryId) : null;
+  const categoryId = parseId(input.categoryId);
   if (
     categoryId &&
     !errors.categoryId &&

@@ -1,3 +1,4 @@
+import { parseId } from '../ids.js';
 import { isStateCode } from '../profiles/us-states.js';
 import { CITY_MAX_LENGTH } from '../profiles/validation.js';
 
@@ -57,7 +58,7 @@ export function validateListing(
     errors.name = [`Name must be ${LISTING_NAME_MAX_LENGTH} characters or fewer.`];
   }
 
-  const categoryId = /^\d+$/.test(input.categoryId) ? Number(input.categoryId) : null;
+  const categoryId = parseId(input.categoryId);
   if (!input.categoryId) errors.categoryId = ['Choose a category.'];
   else if (!categoryId) errors.categoryId = ['Choose a category from the list.'];
 

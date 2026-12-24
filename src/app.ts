@@ -9,6 +9,7 @@ import { parsePhotoUpload } from './profiles/photo-upload.js';
 import { loadCurrentUser, requireSignIn } from './auth/guard.js';
 import { saveFlashBeforeRedirect } from './auth/save-flash.js';
 import { sessionMiddleware } from './auth/session.js';
+import { rejectNul } from './reject-nul.js';
 import { adminRoutes } from './routes/admin.js';
 import { directoryRoutes } from './routes/directory.js';
 import { connectionRoutes } from './routes/connections.js';
@@ -45,6 +46,7 @@ export function createApp({ prisma, uploadDir = defaultUploadDir() }: AppDepende
   app.post('/profile/photo', parsePhotoUpload);
   app.use(csrfProtection);
   app.use(loadCurrentUser(prisma));
+  app.use(rejectNul);
   app.use((req, res, next) => {
     res.locals.flash = req.session.flash ?? null;
     delete req.session.flash;
