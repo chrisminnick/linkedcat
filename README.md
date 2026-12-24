@@ -2,7 +2,30 @@
 
 A web app where cat owners connect, share updates about their cats, and find
 cat-related products and services. See `spec.md` (requirements), `plan.md`
-(implementation plan) and `progress.json` (task status).
+(implementation plan), `progress.json` (task status) and
+`docs/acceptance-review.md` (final acceptance run, failure-case coverage and
+scope review). Version 1 runs locally only (N8).
+
+## What it does
+
+- **Accounts:** sign up with email, password and display name; sign in and out.
+- **Profiles:** owner name, cats, a US state and city, and a photo.
+  Find owners by search (`/owners/search`) or by the state/city directory
+  (`/directory`).
+- **Connections:** request, approve, deny, cancel and disconnect
+  (`/connections`, `/connections/requests`).
+- **Updates:** text updates of up to 2,000 characters. The home feed shows your
+  own and your connections' updates, newest first. Authors edit and delete
+  their own.
+- **Listings:** products, services and questions in categories
+  (`/listings`), filtered by category, with a details page. Owners manage
+  their own listings; admins manage any.
+- **Moderation:** a local rule-based spam check holds likely spam for review.
+  The author sees it as "Pending review"; nobody else sees it until an admin
+  approves it.
+- **Admin pages:** promote owners (`/admin/owners`), manage categories
+  (`/admin/categories`; only empty categories can be deleted) and review held
+  content (`/admin/moderation`).
 
 ## Requirements
 
@@ -15,7 +38,12 @@ cat-related products and services. See `spec.md` (requirements), `plan.md`
 npm ci
 npx playwright install chromium   # browser for end-to-end tests
 npm run db:setup                  # create dev.db from migrations, then seed it
+ADMIN_PASSWORD='Choose1Strong' npm run admin:create -- --email you@example.com --name "Your Name"
+npm start                         # http://localhost:3000
 ```
+
+The seed adds three top-level listing categories (Pet services, Pet
+products, Pet questions) and 14 subcategories.
 
 `npm ci` also generates the Prisma client (`src/generated/`, not committed).
 
@@ -58,8 +86,11 @@ sign-up rules; pass it in `ADMIN_PASSWORD` to keep it out of shell history.
 ADMIN_PASSWORD='...' npm run admin:create -- --email you@example.com --name "Your Name"
 ```
 
-If the email already has an account, it is promoted to admin and its password
+Passwords need at least 8 characters, including a number and an uppercase
+letter. If the email already has an account, it is promoted to admin and its password
 is left unchanged. Admins promote other owners at `/admin/owners`.
+There is no password reset, email verification or account deletion in
+version 1 (N5).
 
 ## Quality gates
 
