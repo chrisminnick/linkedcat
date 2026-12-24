@@ -1,4 +1,5 @@
 import { expect, test, type Browser } from '@playwright/test';
+import { openAccountMenu } from './support/owners.js';
 
 const stamp = Date.now();
 const finder = { email: `a12-finder-${stamp}@example.com`, password: 'Whiskers9', name: 'Fin' };
@@ -19,7 +20,7 @@ async function signedInPage(browser: Browser, owner: typeof finder) {
   await page.getByLabel('Email').fill(owner.email);
   await page.getByLabel('Password').fill(owner.password);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your feed' })).toBeVisible();
   return page;
 }
 
@@ -27,6 +28,7 @@ test('A12: an owner finds another owner by name, cat, city and state; no match i
   browser,
 }) => {
   const quill = await signedInPage(browser, target);
+  await openAccountMenu(quill);
   await quill.getByRole('link', { name: 'Edit profile' }).click();
   await quill.getByLabel('State').selectOption('VT');
   await quill.getByLabel('City').fill(`Montpelier${stamp}`);

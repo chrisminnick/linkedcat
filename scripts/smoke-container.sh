@@ -51,6 +51,10 @@ echo 'ok   asks for an invite code'
 grep -qi '^set-cookie: lc.sid=.*; Secure' <<<"$page" || fail 'sends a secure session cookie'
 echo 'ok   sends a secure session cookie'
 
+css=$(grep -o '/assets/site.css[^"]*' <<<"$page" | head -1)
+curl -fsS "$base$css" >/dev/null || fail 'serves the stylesheet'
+echo 'ok   serves the stylesheet'
+
 [ "$(docker exec "$id-app" id -u)" != 0 ] || fail 'does not run as root'
 echo 'ok   does not run as root'
 

@@ -18,6 +18,7 @@ RUN DATABASE_URL=postgresql://unused-during-build npm ci --omit=dev \
 
 COPY src ./src
 COPY views ./views
+COPY public ./public
 COPY scripts ./scripts
 
 ENV NODE_ENV=production

@@ -20,8 +20,8 @@ test('A26: held content is pending for its author, hidden from others, and appro
 
   const updateText = `Payday loan for kibble ${stamp}`;
   await author.goto('/');
-  await author.getByLabel('Share an update about your cat').fill(updateText);
-  await author.getByRole('button', { name: 'Post update' }).click();
+  await author.getByLabel('Share an update').fill(updateText);
+  await author.getByRole('button', { name: 'Post', exact: true }).click();
   await expect(author.locator('article.update').filter({ hasText: updateText })).toContainText(
     'Pending review',
   );

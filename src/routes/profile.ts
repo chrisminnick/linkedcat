@@ -114,7 +114,8 @@ export function profileRoutes(prisma: PrismaClient, photos: PhotoStore): Router 
     }
     res.set({
       'Content-Type': CONTENT_TYPES[match[1] as ImageType],
-      'Cache-Control': 'private, max-age=86400',
+      // Names are random and never reused, so a photo never changes.
+      'Cache-Control': 'private, max-age=31536000, immutable',
     });
     res.send(bytes);
   });

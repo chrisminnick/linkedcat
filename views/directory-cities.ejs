@@ -1,5 +1,5 @@
 <%- include('partials/head', { title: 'Owners in ' + stateName }) %>
-<p><a href="/directory">All states</a></p>
+<p class="crumbs"><a href="/directory">All states</a></p>
 <h1>Owners in <%= stateName %></h1>
 <% if (cities.length === 0) { %>
   <p role="status">No owners have listed a city in <%= stateName %> yet.</p>

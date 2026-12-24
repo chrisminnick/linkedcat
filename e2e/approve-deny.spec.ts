@@ -1,5 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { newOwner, profileUrl, registeredPage, requestConnection } from './support/owners.js';
+import {
+  newOwner,
+  profileUrl,
+  registeredPage,
+  requestConnection,
+  openRequests,
+} from './support/owners.js';
 
 test('A1 (approval step): the recipient approves from the requests page; both see the connection', async ({
   browser,
@@ -13,8 +19,8 @@ test('A1 (approval step): the recipient approves from the requests page; both se
 
   await requestConnection(annPage, boUrl);
   await boPage.reload();
-  await boPage.getByRole('link', { name: 'Requests (1)' }).click();
-  await boPage.getByRole('button', { name: `Approve ${ann.name}` }).click();
+  await openRequests(boPage, 1);
+  await boPage.getByRole('button', { name: `Accept ${ann.name}` }).click();
   await expect(boPage.getByRole('status')).toHaveText(`You are now connected with ${ann.name}.`);
   await expect(boPage.getByText('You have no connection requests waiting.')).toBeVisible();
 
@@ -37,7 +43,7 @@ test('A6 (denial step): the recipient denies from the profile; neither is connec
   await requestConnection(cyPage, diUrl);
   await diPage.goto(cyUrl);
   await expect(diPage.getByText(`${cy.name} has asked to connect with you.`)).toBeVisible();
-  await diPage.getByRole('button', { name: `Deny ${cy.name}` }).click();
+  await diPage.getByRole('button', { name: `Decline ${cy.name}` }).click();
   await expect(diPage.getByRole('status')).toHaveText(`You declined the request from ${cy.name}.`);
   await expect(diPage.getByText(`You are connected with ${cy.name}.`)).toHaveCount(0);
 
@@ -63,12 +69,12 @@ test('A15: with requests both ways, approving one revokes the other', async ({ b
   await expect(fayPage.getByRole('status')).toHaveText('Your connection request has been sent.');
   await expect(fayPage.getByText(`Request sent, waiting for ${ed.name} to reply.`)).toBeVisible();
 
-  await fayPage.getByRole('button', { name: `Approve ${ed.name}` }).click();
+  await fayPage.getByRole('button', { name: `Accept ${ed.name}` }).click();
   await expect(fayPage.getByText(`You are connected with ${ed.name}.`)).toBeVisible();
   await expect(fayPage.getByText('Request sent, waiting')).toHaveCount(0);
 
   await edPage.goto(fayUrl);
   await expect(edPage.getByText(`You are connected with ${fay.name}.`)).toBeVisible();
-  await edPage.getByRole('link', { name: 'Requests', exact: true }).click();
+  await openRequests(edPage);
   await expect(edPage.getByText('You have no connection requests waiting.')).toBeVisible();
 });

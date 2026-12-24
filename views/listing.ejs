@@ -1,9 +1,9 @@
 <%- include('partials/head', { title: listing.name }) %>
 <article class="listing">
   <h1><%= listing.name %></h1>
-  <% if (listing.pending) { %><p><strong>Pending review</strong>: only you and admins can see this listing until it is approved.</p><% } %>
-  <p><a href="/listings?category=<%= listing.categoryId %>"><%= listing.category %></a></p>
-  <p class="listing-description" style="white-space: pre-wrap"><%= listing.description %></p>
+  <% if (listing.pending) { %><p class="notice"><strong class="pending">Pending review</strong>: only you and admins can see this listing until it is approved.</p><% } %>
+  <p class="listing-category"><a href="/listings?category=<%= listing.categoryId %>"><%= listing.category %></a></p>
+  <p class="listing-description user-text"><%= listing.description %></p>
   <dl>
     <% if (listing.location) { %>
       <dt>Location</dt>
@@ -18,14 +18,14 @@
       on <time datetime="<%= listing.createdAt.toISOString() %>"><%= listing.createdAt.toISOString().slice(0, 10) %></time></dd>
   </dl>
   <% if (listing.manageable) { %>
-    <p>
-      <a href="/listings/<%= listing.id %>/edit">Edit listing</a>
-    </p>
+    <div class="actions">
+    <a class="button secondary" href="/listings/<%= listing.id %>/edit">Edit listing</a>
     <form method="post" action="/listings/<%= listing.id %>/delete">
       <%- include('partials/csrf') %>
-      <button type="submit">Delete listing</button>
+      <button type="submit" class="danger">Delete listing</button>
     </form>
+    </div>
   <% } %>
 </article>
-<p><a href="/listings">Back to listings</a></p>
+<p class="crumbs"><a href="/listings">Back to listings</a></p>
 <%- include('partials/foot') %>

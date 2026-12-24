@@ -24,7 +24,7 @@ test('A3 end to end: filter by category and open a result to see the agreed deta
   await createListing(page, name);
 
   const reader = await registeredPage(browser, newOwner('Lou'));
-  await reader.getByRole('link', { name: 'Listings' }).click();
+  await reader.getByRole('link', { name: 'Listings', exact: true }).click();
   await reader.getByLabel('Category').selectOption({ label: 'Pet questions' });
   await reader.getByRole('button', { name: 'Filter' }).click();
   await reader.getByRole('link', { name }).click();

@@ -120,12 +120,17 @@ export async function sendRequest(
   }
 }
 
+/** What lists of people show. */
+const personFields = {
+  select: { id: true, displayName: true, city: true, state: true, photoFilename: true },
+} as const;
+
 /** Pending requests sent to an owner, oldest first. */
 export function incomingRequests(prisma: PrismaClient, recipientId: number) {
   return prisma.connectionRequest.findMany({
     where: { recipientId },
     orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-    select: { id: true, createdAt: true, requester: { select: { id: true, displayName: true } } },
+    select: { id: true, createdAt: true, requester: personFields },
   });
 }
 
@@ -217,7 +222,7 @@ export function outgoingRequests(prisma: PrismaClient, requesterId: number) {
   return prisma.connectionRequest.findMany({
     where: { requesterId },
     orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-    select: { id: true, recipient: { select: { id: true, displayName: true } } },
+    select: { id: true, recipient: personFields },
   });
 }
 
@@ -236,6 +241,6 @@ export async function connectionsOf(prisma: PrismaClient, userId: number) {
   return prisma.user.findMany({
     where: { id: { in: ids } },
     orderBy: [{ displayName: 'asc' }, { id: 'asc' }],
-    select: { id: true, displayName: true, city: true, state: true },
+    ...personFields,
   });
 }

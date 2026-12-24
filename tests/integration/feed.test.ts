@@ -30,7 +30,7 @@ const post = (agent: Agent, text: string) => submitForm(agent, '/', '/updates', 
 const feedTexts = async (agent: Agent, page = 1) =>
   [
     ...(await agent.get(`/?page=${page}`)).text.matchAll(
-      /<p class="update-text"[^>]*>([^<]*)<\/p>/g,
+      /<p class="update-text[^>]*>([^<]*)<\/p>/g,
     ),
   ].map((m) => m[1]);
 

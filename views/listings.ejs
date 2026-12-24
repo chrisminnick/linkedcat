@@ -1,6 +1,5 @@
 <%- include('partials/head', { title: 'Listings' }) %>
-<h1>Listings</h1>
-<p><a href="/listings/new">Add a listing</a></p>
+<div class="page-head"><h1>Listings</h1><a class="button" href="/listings/new">Add a listing</a></div>
 
 <% const selectedId = filter && filter !== 'unknown' ? filter.id : null; %>
 <form method="get" action="/listings" class="filter">
@@ -35,7 +34,7 @@
       </li>
     <% }) %>
   </ul>
-  <nav aria-label="Pages">
+  <nav aria-label="Pages" class="pages">
     <% if (previousLink) { %><a href="<%= previousLink %>">Previous page</a><% } %>
     <% if (nextLink) { %><a href="<%= nextLink %>">Next page</a><% } %>
   </nav>

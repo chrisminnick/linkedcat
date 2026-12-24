@@ -7,11 +7,11 @@
   <form method="post" action="/admin/categories/<%= c.id %>/rename" class="inline">
     <%- include('partials/csrf') %>
     <input name="name" value="<%= c.name %>" aria-label="New name for <%= c.name %>">
-    <button type="submit" aria-label="Rename <%= c.name %>">Rename</button>
+    <button type="submit" class="secondary" aria-label="Rename <%= c.name %>">Rename</button>
   </form>
   <form method="post" action="/admin/categories/<%= c.id %>/delete" class="inline">
     <%- include('partials/csrf') %>
-    <button type="submit" aria-label="Delete <%= c.name %>">Delete</button>
+    <button type="submit" class="danger" aria-label="Delete <%= c.name %>">Delete</button>
   </form>
 <% } %>
 
@@ -29,7 +29,7 @@
             <%- include('partials/csrf') %>
             <input type="hidden" name="parentId" value="<%= top.id %>">
             <input name="name" aria-label="New subcategory of <%= top.name %>">
-            <button type="submit" aria-label="Add subcategory to <%= top.name %>">Add subcategory</button>
+            <button type="submit" class="secondary" aria-label="Add subcategory to <%= top.name %>">Add subcategory</button>
           </form>
         </li>
       </ul>

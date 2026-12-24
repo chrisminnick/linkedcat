@@ -39,21 +39,23 @@ async function tomAskedMia() {
 }
 
 describe('incoming requests page', () => {
-  it('lists incoming requests with approve and deny buttons, and counts them in the header', async () => {
+  it('lists incoming requests with accept and decline buttons, and counts them', async () => {
     const { mia, tomId, requestId } = await tomAskedMia();
     const page = await mia.get('/connections/requests');
     expect(page.status).toBe(200);
     expect(page.text).toContain(`href="/owners/${tomId}">Tom</a>`);
     expect(page.text).toContain(`action="/connections/requests/${requestId}/approve"`);
     expect(page.text).toContain(`action="/connections/requests/${requestId}/deny"`);
-    expect(page.text).toContain('href="/connections/requests">Requests (1)</a>');
+    expect(page.text).toContain(
+      'href="/connections/requests" aria-current="page">Requests (1)</a>',
+    );
   });
 
   it('says so when there are no requests', async () => {
     const { tom } = await tomAskedMia();
     const page = await tom.get('/connections/requests');
     expect(page.text).toContain('You have no connection requests waiting.');
-    expect(page.text).toContain('href="/connections/requests">Requests</a>');
+    expect(page.text).toContain('href="/connections/requests" aria-current="page">Requests</a>');
   });
 
   it("shows approve and deny on the requester's profile too", async () => {

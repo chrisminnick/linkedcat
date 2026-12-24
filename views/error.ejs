@@ -1,4 +1,7 @@
 <%- include('partials/head', { title: title }) %>
-<h1><%= title %></h1>
-<p><%= message %></p>
+<div class="empty">
+  <img src="<%= asset('img/cat-sleeping.webp') %>" alt="" width="440" height="276">
+  <h1><%= title %></h1>
+  <p><%= message %></p>
+</div>
 <%- include('partials/foot') %>

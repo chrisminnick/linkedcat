@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openAccountMenu } from './support/owners.js';
 
 const owner = { email: `a10-${Date.now()}@example.com`, password: 'Whiskers9', name: 'Pat' };
 
@@ -7,7 +8,7 @@ async function signIn(page: Page) {
   await page.getByLabel('Email').fill(owner.email);
   await page.getByLabel('Password').fill(owner.password);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your feed' })).toBeVisible();
 }
 
 test('A10: an owner edits their profile and it persists after signing out and back in', async ({
@@ -20,6 +21,7 @@ test('A10: an owner edits their profile and it persists after signing out and ba
   await page.getByRole('button', { name: 'Create account' }).click();
   await signIn(page);
 
+  await openAccountMenu(page);
   await page.getByRole('link', { name: 'Edit profile' }).click();
   await page.getByLabel('Owner name').fill('Pat Purrington');
   await page.getByLabel('State').selectOption('OR');
@@ -40,8 +42,10 @@ test('A10: an owner edits their profile and it persists after signing out and ba
   await page.getByRole('button', { name: 'Save profile' }).click();
   await expect(page.getByText('Enter a city for your state.')).toBeVisible();
 
+  await openAccountMenu(page);
   await page.getByRole('button', { name: 'Sign out' }).click();
   await signIn(page);
+  await openAccountMenu(page);
   await expect(page.getByText('Signed in as Pat Purrington')).toBeVisible();
   await page.getByRole('link', { name: 'Edit profile' }).click();
   await expect(page.getByLabel('Owner name')).toHaveValue('Pat Purrington');

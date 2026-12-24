@@ -64,14 +64,14 @@ describe('T08.1: viewing an owner profile', () => {
     const res = await tom.get(`/owners/${await idOf(MIA)}`);
     expect(res.text).toContain('No cats listed yet.');
     expect(res.text).toContain('Location not shared.');
-    expect(res.text).not.toContain('<img');
+    expect(res.text).not.toContain('src="/photos/');
   });
 
-  it('offers an edit link on your own profile, and a My profile link in the header', async () => {
+  it('offers an edit link on your own profile, and a My profile link in the menu', async () => {
     const tom = await signedIn(TOM);
     const tomId = await idOf(TOM);
     const home = await tom.get('/');
-    expect(home.text).toContain(`href="/owners/${tomId}">My profile`);
+    expect(home.text).toMatch(new RegExp(`href="/owners/${tomId}">.*My profile</a>`));
     const own = await tom.get(`/owners/${tomId}`);
     expect(own.text).toContain('href="/profile/edit">Edit your profile');
   });

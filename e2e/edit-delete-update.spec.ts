@@ -3,9 +3,9 @@ import { newOwner, registeredPage } from './support/owners.js';
 
 test('A19: an owner edits and then deletes their own update', async ({ browser }) => {
   const page = await registeredPage(browser, newOwner('Rex'));
-  const box = page.getByLabel('Share an update about your cat');
+  const box = page.getByLabel('Share an update');
   await box.fill('Sardine napped all day.');
-  await page.getByRole('button', { name: 'Post update' }).click();
+  await page.getByRole('button', { name: 'Post', exact: true }).click();
 
   await page.getByRole('link', { name: 'Edit this update' }).click();
   await page.getByLabel('Update').fill('   ');

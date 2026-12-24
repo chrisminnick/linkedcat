@@ -6,6 +6,7 @@ import {
   requestConnection,
   signIn,
   signOut,
+  openRequests,
 } from './support/owners.js';
 
 test('A1: request (no connection while pending), approve, both see it after signing out and in, then disconnect', async ({
@@ -19,13 +20,13 @@ test('A1: request (no connection while pending), approve, both see it after sign
   const louUrl = await profileUrl(louPage);
 
   await requestConnection(kimPage, louUrl);
-  await kimPage.getByRole('link', { name: 'Connections', exact: true }).click();
+  await kimPage.getByRole('link', { name: /^Connections/ }).click();
   await expect(kimPage.getByText('You have no connections yet.')).toBeVisible();
-  await louPage.getByRole('link', { name: 'Connections', exact: true }).click();
+  await louPage.getByRole('link', { name: /^Connections/ }).click();
   await expect(louPage.getByText('You have no connections yet.')).toBeVisible();
 
-  await louPage.getByRole('link', { name: 'Requests (1)' }).click();
-  await louPage.getByRole('button', { name: `Approve ${kim.name}` }).click();
+  await openRequests(louPage, 1);
+  await louPage.getByRole('button', { name: `Accept ${kim.name}` }).click();
   await expect(louPage.getByRole('status')).toHaveText(`You are now connected with ${kim.name}.`);
 
   for (const [page, owner, other] of [
@@ -34,7 +35,7 @@ test('A1: request (no connection while pending), approve, both see it after sign
   ] as const) {
     await signOut(page);
     await signIn(page, owner);
-    await page.getByRole('link', { name: 'Connections', exact: true }).click();
+    await page.getByRole('link', { name: /^Connections/ }).click();
     await expect(page.getByRole('link', { name: other.name })).toBeVisible();
   }
 
@@ -48,7 +49,7 @@ test('A1: request (no connection while pending), approve, both see it after sign
   ] as const) {
     await signOut(page);
     await signIn(page, owner);
-    await page.getByRole('link', { name: 'Connections', exact: true }).click();
+    await page.getByRole('link', { name: /^Connections/ }).click();
     await expect(page.getByText('You have no connections yet.')).toBeVisible();
   }
   await louPage.goto(kimUrl);
@@ -67,8 +68,8 @@ test('A6: a denied request leaves neither owner connected, including after signi
 
   await requestConnection(maxPage, niaUrl);
   await niaPage.reload();
-  await niaPage.getByRole('link', { name: 'Requests (1)' }).click();
-  await niaPage.getByRole('button', { name: `Deny ${max.name}` }).click();
+  await openRequests(niaPage, 1);
+  await niaPage.getByRole('button', { name: `Decline ${max.name}` }).click();
   await expect(niaPage.getByRole('status')).toHaveText(
     `You declined the request from ${max.name}.`,
   );
@@ -79,7 +80,7 @@ test('A6: a denied request leaves neither owner connected, including after signi
   ] as const) {
     await signOut(page);
     await signIn(page, owner);
-    await page.getByRole('link', { name: 'Connections', exact: true }).click();
+    await page.getByRole('link', { name: /^Connections/ }).click();
     await expect(page.getByText('You have no connections yet.')).toBeVisible();
     await page.goto(otherUrl);
     await expect(page.getByText('You are connected with')).toHaveCount(0);

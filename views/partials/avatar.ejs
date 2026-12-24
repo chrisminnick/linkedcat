@@ -1,0 +1,1 @@
+<% if (person.photoFilename) { %><img class="avatar avatar-<%= size %>" src="/photos/<%= person.photoFilename %>" alt="" loading="lazy"><% } else { %><span class="avatar avatar-<%= size %> avatar-letter" aria-hidden="true"><%= [...person.displayName][0].toUpperCase() %></span><% } %>

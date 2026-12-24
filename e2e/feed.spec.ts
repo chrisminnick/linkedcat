@@ -13,13 +13,13 @@ test('A2: after approval, an owner posts; the connected owner refreshes and sees
 
   await requestConnection(salPage, tyUrl);
   await tyPage.goto(salUrl);
-  await tyPage.getByRole('button', { name: `Approve ${sal.name}` }).click();
+  await tyPage.getByRole('button', { name: `Accept ${sal.name}` }).click();
   await expect(tyPage.getByText(`You are connected with ${sal.name}.`)).toBeVisible();
 
   const text = `Biscuit stole a sock ${Date.now()}`;
   await salPage.goto('/');
-  await salPage.getByLabel('Share an update about your cat').fill(text);
-  await salPage.getByRole('button', { name: 'Post update' }).click();
+  await salPage.getByLabel('Share an update').fill(text);
+  await salPage.getByRole('button', { name: 'Post', exact: true }).click();
   await expect(salPage.getByRole('status')).toHaveText('Your update has been posted.');
 
   await tyPage.goto('/');

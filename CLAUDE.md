@@ -32,6 +32,8 @@ Nothing loads `.env` files. Settings come from the real environment, with defaul
 
 **Layers.** `src/routes/*` parses requests and renders `views/*.ejs`. The domain folders (`accounts`, `connections`, `updates`, `listings`, `moderation`, `profiles`) hold the rules and queries as plain functions that take `prisma` as their first argument. Expected failures are returned as `{ ok: false, reason | error | errors }`, not thrown; routes turn them into 400, 403 or 404 pages. `createApp({ prisma, photos, inviteCode })` receives its dependencies, so tests can build the app without a server. Photos are stored in Postgres and only reached through `PhotoStore` (`src/profiles/photo-store.ts`). The container's disk is temporary, so never keep data in files.
 
+**Design.** The look comes from `docs/design-mockup/`. `public/` holds one stylesheet, one small script, fonts and pictures; it is served at `/assets` and always linked through `asset('site.css')`, which adds a version so files can be cached for good. The content security policy allows only the site's own files, so inline styles and scripts do not work. Every page must work without the script. `partials/head` and `partials/foot` hold the page frame (header, account menu, sidebar); reuse `partials/avatar`, `icon` and `tabs`.
+
 **Middleware order in `src/app.ts` matters.**
 
 - The photo form is multipart, so it is parsed before the CSRF check, which reads `_csrf` from the body. Any new multipart form needs the same treatment.

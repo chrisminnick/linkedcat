@@ -103,6 +103,7 @@ them blocks T01 or T02.**
 | N10 | Where is the app hosted for the beta? | **Decided 2026-12-24:** a Docker container on Render's free plan, with Neon Postgres replacing SQLite everywhere. Photos are stored in Postgres behind an interface. See `docs/superpowers/specs/2026-12-24-beta-hosting-design.md`. | - |
 | N11 | Who can sign up during the beta? | **Decided 2026-12-24:** anyone with the shared invite code. | - |
 | N12 | How does an owner recover a forgotten password? | **Decided 2026-12-24:** the site's operator resets it with a command, which also signs the owner out everywhere. | - |
+| N13 | What happens to photos now that they appear beside every name? | **Decided 2026-12-24:** uploads are turned upright and shrunk to 512 pixels, which keeps the site inside Neon's transfer limit. This also removes hidden details such as where a photo was taken. | - |
 
 ---
 

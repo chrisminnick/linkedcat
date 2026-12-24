@@ -77,7 +77,7 @@ describe('A3 (filter part): listing results', () => {
 
   it('is linked from the navigation and offers adding a listing', async () => {
     const { tom } = await setup();
-    expect((await tom.get('/')).text).toContain('<a href="/listings">Listings</a>');
+    expect((await tom.get('/')).text).toMatch(/<a href="\/listings">.*Listings<\/a>/);
     expect((await tom.get('/listings')).text).toContain('href="/listings/new"');
   });
 

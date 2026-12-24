@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openAccountMenu } from './support/owners.js';
 
 const owner = { email: `a11-${Date.now()}@example.com`, password: 'Whiskers9', name: 'Ivy' };
 
@@ -14,6 +15,7 @@ test('A11: an owner uploads, replaces and keeps a photo; bad files are explained
   await page.getByLabel('Email').fill(owner.email);
   await page.getByLabel('Password').fill(owner.password);
   await page.getByRole('button', { name: 'Sign in' }).click();
+  await openAccountMenu(page);
   await page.getByRole('link', { name: 'Edit profile' }).click();
   await expect(page.getByText('You have not added a photo yet.')).toBeVisible();
 
@@ -23,7 +25,7 @@ test('A11: an owner uploads, replaces and keeps a photo; bad files are explained
   await page.getByRole('button', { name: 'Upload photo' }).click();
   await expect(page.getByRole('status')).toHaveText('Your photo has been updated.');
   await expect(photo).toBeVisible();
-  expect(await photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(64);
+  await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(64);
   const firstSrc = await photo.getAttribute('src');
 
   await page.getByLabel('Photo').setInputFiles('tests/fixtures/photos/cat.webp');
@@ -46,5 +48,5 @@ test('A11: an owner uploads, replaces and keeps a photo; bad files are explained
   await page.getByRole('button', { name: 'Upload photo' }).click();
   await expect(page.getByText('Photo must be 5 MB or smaller.')).toBeVisible();
   await expect(photo).toHaveAttribute('src', secondSrc ?? '');
-  expect(await photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(64);
+  await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(64);
 });

@@ -1,5 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { newOwner, profileUrl, registeredPage, requestConnection } from './support/owners.js';
+import {
+  newOwner,
+  profileUrl,
+  registeredPage,
+  requestConnection,
+  openRequests,
+} from './support/owners.js';
 
 test('A16: a requester cancels a pending request and can ask again', async ({ browser }) => {
   const gil = newOwner('Gil');
@@ -13,7 +19,7 @@ test('A16: a requester cancels a pending request and can ask again', async ({ br
   await expect(gilPage.getByRole('status')).toHaveText(
     `You cancelled your connection request to ${hal.name}.`,
   );
-  await halPage.getByRole('link', { name: 'Requests', exact: true }).click();
+  await openRequests(halPage);
   await expect(halPage.getByText('You have no connection requests waiting.')).toBeVisible();
 
   await requestConnection(gilPage, halUrl);
@@ -32,7 +38,7 @@ test('A1 (disconnect step): either owner disconnects; neither remains connected;
 
   await requestConnection(ivyPage, joUrl);
   await joPage.goto(ivyUrl);
-  await joPage.getByRole('button', { name: `Approve ${ivy.name}` }).click();
+  await joPage.getByRole('button', { name: `Accept ${ivy.name}` }).click();
   await expect(joPage.getByText(`You are connected with ${ivy.name}.`)).toBeVisible();
 
   // The recipient (Jo) disconnects.
@@ -48,7 +54,7 @@ test('A1 (disconnect step): either owner disconnects; neither remains connected;
   // They reconnect, and this time the requester (Ivy) disconnects.
   await requestConnection(ivyPage, joUrl);
   await joPage.goto(ivyUrl);
-  await joPage.getByRole('button', { name: `Approve ${ivy.name}` }).click();
+  await joPage.getByRole('button', { name: `Accept ${ivy.name}` }).click();
   await ivyPage.goto(joUrl);
   await ivyPage.getByRole('button', { name: 'Disconnect' }).click();
   await expect(ivyPage.getByRole('status')).toHaveText(

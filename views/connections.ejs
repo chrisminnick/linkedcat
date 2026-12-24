@@ -1,16 +1,20 @@
 <%- include('partials/head', { title: 'My connections' }) %>
 <h1>My connections</h1>
+<%- include('partials/connection-tabs', { current: 'connections' }) %>
 <% if (connections.length === 0) { %>
   <p>You have no connections yet.</p>
 <% } else { %>
-  <ul class="connections">
+  <ul class="connections people">
     <% connections.forEach(function (c) { %>
       <li>
-        <a href="/owners/<%= c.id %>"><%= c.displayName %></a>
-        <% if (c.location) { %><span class="location"><%= c.location %></span><% } %>
+        <%- include('partials/avatar', { person: c, size: 'medium' }) %>
+        <div class="person">
+          <a class="owner-name" href="/owners/<%= c.id %>"><%= c.displayName %></a>
+          <% if (c.location) { %><span class="location"><%= c.location %></span><% } %>
+        </div>
         <form method="post" action="/owners/<%= c.id %>/disconnect" class="inline">
           <%- include('partials/csrf') %>
-          <button type="submit" aria-label="Disconnect from <%= c.displayName %>">Disconnect</button>
+          <button type="submit" class="neutral" aria-label="Disconnect from <%= c.displayName %>">Disconnect</button>
         </form>
       </li>
     <% }) %>

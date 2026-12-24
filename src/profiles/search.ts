@@ -18,6 +18,7 @@ export interface OwnerSearchResult {
   displayName: string;
   city: string | null;
   state: string | null;
+  photoFilename: string | null;
   cats: { name: string }[];
 }
 
@@ -68,6 +69,7 @@ export async function ownerSummaries(
       displayName: true,
       city: true,
       state: true,
+      photoFilename: true,
       cats: { select: { name: true }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
     },
   });

@@ -1,5 +1,6 @@
-<nav aria-label="Admin">
-  <a href="/admin/owners">Owners</a>
-  <a href="/admin/categories">Categories</a>
-  <a href="/admin/moderation">Moderation (<%= locals.moderationCount || 0 %>)</a>
-</nav>
+<% const here = locals.path || ''; %>
+<%- include('tabs', { label: 'Admin', tabs: [
+  { href: '/admin/owners', text: 'Owners', current: here.startsWith('/admin/owners') },
+  { href: '/admin/categories', text: 'Categories', current: here.startsWith('/admin/categories') },
+  { href: '/admin/moderation', text: 'Moderation (' + (locals.moderationCount || 0) + ')', current: here.startsWith('/admin/moderation') },
+] }) %>

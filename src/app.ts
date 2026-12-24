@@ -4,6 +4,9 @@ import express, { type ErrorRequestHandler, type Express } from 'express';
 import helmet from 'helmet';
 import type { PrismaClient } from './generated/prisma/client.js';
 import { inviteCode as configuredInviteCode, isProduction } from './config.js';
+import { assetUrl, serveAssets } from './assets.js';
+import { timeAgo } from './format-time.js';
+import { shortLocation } from './profiles/format.js';
 import { csrfProtection } from './auth/csrf.js';
 import { PostgresPhotoStore, type PhotoStore } from './profiles/photo-store.js';
 import { parsePhotoUpload } from './profiles/photo-upload.js';
@@ -41,12 +44,29 @@ export function createApp({
   app.set('views', viewsDir);
   // The host's proxy handles HTTPS. Without this, secure session cookies are never sent.
   if (isProduction()) app.set('trust proxy', 1);
-  app.use(helmet());
+  app.locals.asset = assetUrl;
+  app.locals.timeAgo = timeAgo;
+  app.locals.shortLocation = shortLocation;
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        directives: {
+          fontSrc: ["'self'"],
+          styleSrc: ["'self'"],
+          // Local development has no HTTPS for the browser to upgrade to.
+          upgradeInsecureRequests: isProduction() ? [] : null,
+        },
+      },
+    }),
+  );
 
   // Operational check; public and session-free.
   app.get('/health', (_req, res) => {
     res.type('html').send('<!doctype html><title>LinkedCat</title><h1>LinkedCat is running</h1>');
   });
+
+  // Styles, fonts and pictures; public and session-free.
+  app.use('/assets', serveAssets());
 
   app.use(express.urlencoded({ extended: false, limit: '64kb' }));
   app.use(sessionMiddleware(prisma));
@@ -57,6 +77,7 @@ export function createApp({
   app.use(loadCurrentUser(prisma));
   app.use(rejectNul);
   app.use((req, res, next) => {
+    res.locals.path = req.path;
     res.locals.flash = req.session.flash ?? null;
     delete req.session.flash;
     next();

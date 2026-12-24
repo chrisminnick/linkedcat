@@ -19,12 +19,25 @@ export async function signIn(page: Page, owner: E2eOwner) {
   await page.getByLabel('Email').fill(owner.email);
   await page.getByLabel('Password').fill(owner.password);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your feed' })).toBeVisible();
 }
 
 export async function signOut(page: Page) {
+  await openAccountMenu(page);
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page).toHaveURL(/\/sign-in$/);
+}
+
+/** Opens the menu under the owner's name, which holds Edit profile, Admin and Sign out. */
+export async function openAccountMenu(page: Page) {
+  await page.locator('.account summary').click();
+}
+
+/** Opens the requests tab of the Connections page. */
+export async function openRequests(page: Page, waiting = 0) {
+  await page.getByRole('link', { name: /^Connections/ }).click();
+  const name = waiting ? `Requests (${waiting})` : 'Requests';
+  await page.getByRole('link', { name, exact: true }).click();
 }
 
 /** Registers the owner in a fresh browser context and returns a signed-in page. */
