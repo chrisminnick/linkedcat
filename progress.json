@@ -505,8 +505,17 @@
       "A3",
       "A25"
     ],
-    "status": "not started",
-    "evidence": []
+    "status": "complete",
+    "evidence": [
+      "A3 (details) and A25 verified 2026-12-23 on a fresh `git clone` of commit c3997fd; npm ci 0 vulnerabilities; db:setup applied 10 migrations",
+      "npm test: Test Files 29 passed (29), Tests 312 passed (312)",
+      "A25 (tests/integration/listing-details.test.ts): another owner sees the name (HTML-escaped), category path linking to the filtered list, description with line breaks, 'Austin, Texas', the website link (rel nofollow ugc noopener noreferrer) and the poster's name linking to /owners/:id, with no Edit control; location and website are left out when not given; browse results link to their details",
+      "Owner and admin see Edit listing and Delete listing; after an edit the owner returns to the details page with 'Your listing has been saved.'",
+      "Held and missing: unknown ids (99999, abc) -> 404; a held listing -> 404 for another owner, shown with 'Pending review' to its author and shown to an admin; signed out -> redirect (N1)",
+      "Mutation check: removing the held-listing guard -> 1 failure; restored -> all pass",
+      "npm run e2e: 32 passed, incl. 'A3 end to end: filter by category and open a result to see the agreed details' (create -> filter Pet questions -> open -> details -> poster profile) and 'A24: the owner edits and deletes their listing; an admin edits another owner\u2019s listing' (deleted listing then not found)",
+      "Lint clean; typecheck 0 errors"
+    ]
   },
   {
     "task": "T25",
