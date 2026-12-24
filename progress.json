@@ -481,8 +481,19 @@
       "A27",
       "A22"
     ],
-    "status": "not started",
-    "evidence": []
+    "status": "complete",
+    "evidence": [
+      "Scope note: a link from each result to its details page arrives with that page in T24",
+      "Verified 2026-12-23 on a fresh `git clone` of commit dfb1880; npm ci 0 vulnerabilities; db:setup applied 10 migrations",
+      "npm test: Test Files 28 passed (28), Tests 304 passed (304)",
+      "A3 filter part (tests/integration/browse-listings.test.ts): published listings newest first with name, category path ('Pet services \u203a Veterinary care') and location ('Boulder, Colorado'); held listing left out; linked from the nav with an 'Add a listing' link; 20 per page with Next/Previous links that keep the filter; signed out -> redirect (N1)",
+      "A27: filtering by 'Pet services' returns its own and its subcategories' listings (3); filtering by 'Grooming' returns only Grooming (1) and keeps it selected",
+      "A5: an empty category says 'No listings in Pet questions \u203a Behavior yet.' with a Clear filter link; unknown ids (99999, abc) say 'That category does not exist.' with Clear filter; an empty site says 'No listings yet.'",
+      "A22 filter part: a category an admin adds appears in the filter",
+      "Mutation check: dropping subcategories from a parent filter -> 1 failure; restored -> all pass",
+      "npm run e2e: 30 passed, incl. 'A3 filter + A5 + A27: filter listings by category; no results offers a way to clear the filter'",
+      "Lint clean; typecheck 0 errors (a tuple typing error in the new e2e spec was caught by typecheck and fixed before commit)"
+    ]
   },
   {
     "task": "T24",
