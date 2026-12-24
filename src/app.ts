@@ -7,6 +7,7 @@ import { uploadDir as defaultUploadDir } from './config.js';
 import { csrfProtection } from './auth/csrf.js';
 import { parsePhotoUpload } from './profiles/photo-upload.js';
 import { loadCurrentUser, requireSignIn } from './auth/guard.js';
+import { saveFlashBeforeRedirect } from './auth/save-flash.js';
 import { sessionMiddleware } from './auth/session.js';
 import { adminRoutes } from './routes/admin.js';
 import { directoryRoutes } from './routes/directory.js';
@@ -39,6 +40,7 @@ export function createApp({ prisma, uploadDir = defaultUploadDir() }: AppDepende
 
   app.use(express.urlencoded({ extended: false, limit: '64kb' }));
   app.use(sessionMiddleware(prisma));
+  app.use(saveFlashBeforeRedirect);
   // The photo form is multipart; parse it first so the CSRF check can read its token.
   app.post('/profile/photo', parsePhotoUpload);
   app.use(csrfProtection);
