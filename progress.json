@@ -563,7 +563,14 @@
       "T26.2",
       "T26.3"
     ],
-    "status": "not started",
-    "evidence": []
+    "status": "complete",
+    "evidence": [
+      "Full write-up: docs/acceptance-review.md",
+      "T26.1 verified 2026-12-23 on a fresh `git clone` of commit 55b7902 with no database files: README steps -> npm ci (0 vulnerabilities), db:setup (10 migrations; 'Seed complete: 3 top-level categories, 14 subcategories.'), admin:create ('Created admin admin@example.test.'), npm start: /health 200, signed-out / -> sign-in, admin signs in and sees the seeded categories and an empty moderation queue (completion criterion 6)",
+      "T26.1 same clone: lint clean; typecheck 0 errors; npm test: Test Files 30 passed (30), Tests 320 passed (320); npm run e2e: 33 passed. Every check from A1 to A27 has at least one passing test",
+      "T26.2: every D13 case (whitespace-only and over-limit updates; request to a nonexistent owner, duplicate, self, existing connection; failed sign-in; duplicate email; listing missing a required field; invalid photo; editing/deleting content you don't own; non-admin admin action; no results in listings, search and directory) is mapped to named passing tests in docs/acceptance-review.md",
+      "T26.3: no D9 non-goal (checkout, booking, messaging) and no feature outside D1\u2013D13; every route and model maps to a planned task; no external services (N8)",
+      "README updated: feature overview, admin pages, password rules, the seeded categories and the setup-to-running-app steps"
+    ]
   }
 ]
