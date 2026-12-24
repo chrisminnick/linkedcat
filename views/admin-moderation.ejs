@@ -1,0 +1,49 @@
+<%- include('partials/head', { title: 'Moderation · Admin' }) %>
+<%- include('partials/admin-nav') %>
+<h1>Moderation</h1>
+<% function reasonsList(reasons) { %>
+  <p>Why it was held:</p>
+  <ul class="reasons"><% reasons.forEach(function (r) { %><li><%= r %></li><% }) %></ul>
+<% } %>
+<% function actions(kind, item, label) { %>
+  <form method="post" action="/admin/moderation/<%= kind %>/<%= item.id %>/approve" class="inline">
+    <%- include('partials/csrf') %>
+    <button type="submit" aria-label="Approve <%= label %>">Approve</button>
+  </form>
+  <form method="post" action="/admin/moderation/<%= kind %>/<%= item.id %>/reject" class="inline">
+    <%- include('partials/csrf') %>
+    <button type="submit" aria-label="Reject <%= label %>">Reject</button>
+  </form>
+<% } %>
+
+<% if (updates.length === 0 && listings.length === 0) { %>
+  <p>Nothing is waiting for review.</p>
+<% } %>
+
+<% if (updates.length) { %>
+  <h2>Updates</h2>
+  <% updates.forEach(function (u) { %>
+    <article class="held">
+      <p>By <a href="/owners/<%= u.author.id %>"><%= u.author.displayName %></a>,
+        <time datetime="<%= u.createdAt.toISOString() %>"><%= u.createdAt.toISOString().slice(0, 16).replace('T', ' ') %> UTC</time></p>
+      <p style="white-space: pre-wrap"><%= u.text %></p>
+      <% reasonsList(u.reasons) %>
+      <% actions('updates', u, 'update by ' + u.author.displayName) %>
+    </article>
+  <% }) %>
+<% } %>
+
+<% if (listings.length) { %>
+  <h2>Listings</h2>
+  <% listings.forEach(function (l) { %>
+    <article class="held">
+      <h3><a href="/listings/<%= l.id %>"><%= l.name %></a></h3>
+      <p><%= l.category %> · by <a href="/owners/<%= l.author.id %>"><%= l.author.displayName %></a></p>
+      <p style="white-space: pre-wrap"><%= l.description %></p>
+      <% if (l.url) { %><p><%= l.url %></p><% } %>
+      <% reasonsList(l.reasons) %>
+      <% actions('listings', l, 'listing ' + l.name) %>
+    </article>
+  <% }) %>
+<% } %>
+<%- include('partials/foot') %>

@@ -9,13 +9,17 @@ import {
   type CategoryChange,
 } from '../listings/categories.js';
 import { requireAdmin } from '../auth/guard.js';
+import { moderate, moderationQueue, pendingCount } from '../moderation/queue.js';
 import { pageNumber, parseId } from './params.js';
 
 export const PAGE_SIZE = 20;
 
 export function adminRoutes(prisma: PrismaClient): Router {
   const router = Router();
-  router.use('/admin', requireAdmin);
+  router.use('/admin', requireAdmin, async (_req, res, next) => {
+    res.locals.moderationCount = await pendingCount(prisma);
+    next();
+  });
 
   router.get('/admin/owners', async (req, res) => {
     const page = pageNumber(req.query.page);
@@ -106,6 +110,28 @@ export function adminRoutes(prisma: PrismaClient): Router {
       ? await deleteCategory(prisma, id)
       : ({ ok: false, reason: 'not-found' } as const);
     return respond(req, res, result, (name) => `Deleted “${name}”.`);
+  });
+
+  const MODERATION = '/admin/moderation';
+
+  router.get(MODERATION, async (_req, res) => {
+    res.render('admin-moderation', await moderationQueue(prisma));
+  });
+
+  router.post(`${MODERATION}/:kind/:id/:action`, async (req, res) => {
+    const { kind, action } = req.params;
+    const id = parseId(req.params.id);
+    const known =
+      (kind === 'updates' || kind === 'listings') && (action === 'approve' || action === 'reject');
+    if (!known || !id || !(await moderate(prisma, kind, id, action))) {
+      return res.status(404).render('error', {
+        title: 'Not in the queue',
+        message: 'That item is not waiting for review. It may already have been handled.',
+      });
+    }
+    req.session.flash =
+      action === 'approve' ? 'Approved. It is now visible.' : 'Rejected and deleted.';
+    res.redirect(303, MODERATION);
   });
 
   return router;
